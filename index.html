@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi CBT UTBK-SNBT 2027 (PU, PK, PM)</title>
+<script src="https://cdn.tailwindcss.com/3.4.17">
+$('input-name').addEventListener('input', () => {
+  if ($('input-name').value.trim()) {
+    $('name-error').classList.add('hidden');
+    $('input-name').classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+  }
+});
+
+
+
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', system-ui, sans-serif; background-color: #f0f7ff; color: #0f172a; }
+  .svg-wrap { display: flex; justify-content: center; margin: 12px 0; overflow-x: auto; }
+  .svg-wrap svg { max-width: 100%; height: auto; }
+  .teks-title { font-size: 0.85rem; font-weight: 800; color: #1e40af; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  table.data-table, table.pq-table, table.bs-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; background: #fff; }
+  table.data-table th, table.pq-table th, table.bs-table th { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; padding: 6px 10px; font-weight: 700; text-align: center; }
+  table.data-table td, table.pq-table td, table.bs-table td { border: 1px solid #93c5fd; padding: 6px 10px; text-align: center; color: #0f172a; }
+  table.data-table td.left, table.bs-table td.left { text-align: left; }
+  .stmt-box { background: #f8fafc; border: 1px dashed #60a5fa; border-radius: 8px; padding: 10px 14px; margin: 8px 0; font-size: 0.93rem; line-height: 1.6; }
+  .q-stem { font-size: 1rem; line-height: 1.6; color: #0f172a; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight">Simulasi CBT UTBK-SNBT 2027</h1>
+          <p id="header-sub" class="text-xs text-blue-100">Penalaran Umum &bull; Pengetahuan Kuantitatif &bull; Penalaran Matematika</p>
+        </div>
+      </div>
+      <div id="exam-hud" class="hidden flex items-center gap-2 sm:gap-3">
+        <button id="btn-calc-toggle" type="button" class="hidden flex items-center gap-1.5 bg-blue-950/60 hover:bg-blue-900/90 border border-blue-400/40 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg shadow transition" title="Buka Kalkulator">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="8" y2="10.01"></line>
+            <line x1="12" y1="10" x2="12" y2="10.01"></line>
+            <line x1="16" y1="10" x2="16" y2="10.01"></line>
+            <line x1="8" y1="14" x2="8" y2="14.01"></line>
+            <line x1="12" y1="14" x2="12" y2="14.01"></line>
+            <line x1="16" y1="14" x2="16" y2="14.01"></line>
+            <line x1="8" y1="18" x2="8" y2="18.01"></line>
+            <line x1="12" y1="18" x2="16" y2="18"></line>
+          </svg>
+          <span>Kalkulator</span>
+        </button>
+        <div class="bg-blue-950/60 border border-blue-400/40 rounded-lg px-3 py-1.5 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-blue-200">Sisa Waktu</div>
+          <div id="hud-timer" class="text-sm sm:text-base font-extrabold font-mono text-white">00:00</div>
+        </div>
+        <button id="btn-finish-top" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow transition">
+          Selesai &amp; Nilai
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. LOBBY VIEW -->
+    <section id="view-lobby" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-blue-200 shadow-sm p-6 sm:p-8">
+        <div class="max-w-2xl">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800 px-3 py-1 rounded-full mb-3">Simulasi UTBK-SNBT 2027</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Pilih Subtes Try Out UTBK 2027</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-5">Kerjakan soal sesuai waktu pengerjaan masing-masing subtes. Setelah selesai, kamu dapat langsung melihat hasil beserta pembahasan lengkapnya.</p>
+          <div class="mb-5">
+            <label for="input-name" class="block text-xs font-bold uppercase tracking-wide text-blue-900 mb-1.5">Nama Peserta <span class="text-rose-600">* (Wajib)</span></label>
+            <input id="input-name" type="text" required placeholder="Masukkan nama lengkap peserta" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-blue-50/30">
+            <p id="name-error" class="hidden text-xs font-semibold text-rose-600 mt-1.5">Nama peserta wajib diisi sebelum memulai.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="rounded-xl border-2 border-blue-200 bg-blue-50/50 p-5 flex flex-col justify-between hover:border-blue-500 transition">
+            <div>
+              <div class="text-xs font-bold text-blue-700 uppercase mb-1">Subtes 1</div>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1">Penalaran Umum (PU)</h3>
+              <p class="text-xs text-slate-600 mb-3">30 Soal &bull; 30 Menit</p>
+            </div>
+            <button data-start="PU" class="btn-start w-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm py-2.5 rounded-xl transition">Mulai PU</button>
+          </div>
+          <div class="rounded-xl border-2 border-blue-200 bg-blue-50/50 p-5 flex flex-col justify-between hover:border-blue-500 transition">
+            <div>
+              <div class="text-xs font-bold text-blue-700 uppercase mb-1">Subtes 2</div>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1">Pengetahuan Kuantitatif (PK)</h3>
+              <p class="text-xs text-slate-600 mb-3">20 Soal &bull; 20 Menit</p>
+            </div>
+            <button data-start="PK" class="btn-start w-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm py-2.5 rounded-xl transition">Mulai PK</button>
+          </div>
+          <div class="rounded-xl border-2 border-blue-200 bg-blue-50/50 p-5 flex flex-col justify-between hover:border-blue-500 transition">
+            <div>
+              <div class="text-xs font-bold text-blue-700 uppercase mb-1">Subtes 3</div>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1">Penalaran Matematika (PM)</h3>
+              <p class="text-xs text-slate-600 mb-3">20 Soal &bull; 42,5 Menit</p>
+            </div>
+            <button data-start="PM" class="btn-start w-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm py-2.5 rounded-xl transition">Mulai PM</button>
+          </div>
+        </div>
+
+        <div class="bg-blue-900 text-white rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-200">Mode Paket Lengkap</div>
+            <div class="text-base font-extrabold">Kerjakan Berurutan: PU &rarr; PK &rarr; PM (70 Soal)</div>
+            <div class="text-xs text-blue-100 mt-0.5">Total 70 Soal &bull; Waktu Pengerjaan 92,5 Menit</div>
+          </div>
+          <button id="btn-start-all" class="shrink-0 bg-white text-blue-900 hover:bg-blue-50 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
+            Mulai Paket Lengkap
+          </button>
+        </div>
+
+
+      </div>
+    </section>
+
+    <!-- 2. EXAM VIEW -->
+    <section id="view-exam" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Question Area -->
+      <div class="lg:col-span-8 space-y-4">
+        <div id="stimulus-card" class="hidden bg-blue-50 border-2 border-blue-300 border-l-4 border-l-blue-700 rounded-xl p-4 sm:p-5 shadow-sm text-sm leading-relaxed"></div>
+
+        <div class="bg-white border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-blue-100 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="q-number-badge" class="bg-blue-700 text-white text-sm font-extrabold px-3 py-1 rounded-lg">Soal 1</span>
+              <span id="q-subtest-label" class="text-xs font-semibold text-blue-700"></span>
+            </div>
+            <button id="btn-flag" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 transition">
+              Tandai Ragu-ragu
+            </button>
+          </div>
+
+          <div id="q-stem-area" class="mb-5"></div>
+          <div id="q-answer-area" class="space-y-2.5"></div>
+
+          <div class="flex items-center justify-between pt-5 mt-6 border-t border-blue-100">
+            <button id="btn-prev" class="px-4 py-2 rounded-xl border border-blue-300 text-blue-800 font-bold text-sm hover:bg-blue-50 disabled:opacity-40 transition">
+              &larr; Sebelumnya
+            </button>
+            <button id="btn-next" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm transition">
+              Berikutnya &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigator Sidebar -->
+      <aside class="lg:col-span-4 bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-sm lg:sticky lg:top-20">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-blue-900">Navigasi Nomor Soal</h3>
+          <span id="nav-progress" class="text-xs font-bold text-blue-700">0/0 dijawab</span>
+        </div>
+        <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 mb-4"></div>
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 pt-3 border-t border-blue-100">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Terjawab</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Kosong</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 3. RESULTS & REVIEW VIEW -->
+    <section id="view-result" class="hidden space-y-6">
+      <div class="bg-white border border-blue-200 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-blue-100 pb-5 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Hasil Evaluasi Try Out</span>
+            <h2 id="res-title" class="text-2xl font-extrabold text-slate-900">Hasil Peserta</h2>
+            <p id="res-subtitle" class="text-sm text-slate-600"></p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-home" class="px-4 py-2 rounded-xl border border-blue-300 text-blue-800 font-bold text-sm hover:bg-blue-50 transition">Pilih Subtes Lain</button>
+            <button id="btn-retry" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm transition">Ulangi</button>
+          </div>
+        </div>
+
+        <div id="res-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5"></div>
+        <div id="res-overall-banner" class="hidden bg-blue-900 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 mb-4"></div>
+
+      </div>
+
+      <!-- Review Filter & Cards -->
+      <div class="bg-white border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-blue-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-base font-extrabold text-blue-950 mr-2">Review &amp; Pembahasan</h3>
+            <div id="review-subtest-tabs" class="flex gap-1.5"></div>
+          </div>
+          <div class="flex gap-1.5 text-xs font-bold">
+            <button data-filter="all" class="rev-filter px-3 py-1.5 rounded-lg bg-blue-700 text-white">Semua</button>
+            <button data-filter="correct" class="rev-filter px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Benar</button>
+            <button data-filter="wrong" class="rev-filter px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Salah / Kosong</button>
+          </div>
+        </div>
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- IN-PAGE CONFIRM MODAL -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-blue-200 max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2" id="modal-title">Selesaikan Subtes?</h3>
+      <p class="text-sm text-slate-600 mb-5" id="modal-desc">Pastikan seluruh jawabanmu sudah diperiksa sebelum dikirim.</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50">Kembali</button>
+        <button id="modal-ok" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Ya, Kumpulkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEAVE PAGE CONFIRM MODAL (Mobile Back / Swipe Guard) -->
+  <div id="modal-leave" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-blue-200 max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Yakin mau meninggalkan laman ini?</h3>
+      <p class="text-sm text-slate-600 mb-5">Progres pengerjaan kamu tetap tersimpan otomatis, namun sesi ujian akan terjeda jika kamu keluar.</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="leave-no" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50">Tidak</button>
+        <button id="leave-yes" type="button" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <!-- Floating Calculator Pop-up (Khusus PM) -->
+  <div id="calc-popup" class="hidden fixed bottom-4 right-4 sm:top-20 sm:right-6 sm:bottom-auto z-40 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border-2 border-blue-200 overflow-hidden select-none">
+    <div id="calc-header" class="bg-gradient-to-r from-blue-900 to-blue-700 text-white px-3.5 py-2.5 flex items-center justify-between cursor-move">
+      <div class="flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase">
+        <span>Kalkulator</span>
+        <span class="px-1.5 py-0.5 rounded bg-blue-950/50 text-[10px] font-bold text-blue-100">PM</span>
+      </div>
+      <button id="btn-calc-close" type="button" class="w-6 h-6 rounded-md hover:bg-blue-800 flex items-center justify-center text-base font-bold leading-none transition" aria-label="Tutup Kalkulator">&times;</button>
+    </div>
+    <div class="p-3 bg-slate-50">
+      <div class="bg-white border border-slate-200 rounded-xl p-2.5 mb-2.5 text-right shadow-inner">
+        <div id="calc-expr" class="text-[11px] text-slate-400 font-mono min-h-[16px] truncate"></div>
+        <div id="calc-display" class="text-xl font-extrabold font-mono text-slate-900 truncate">0</div>
+      </div>
+      <div id="calc-keys" class="grid grid-cols-4 gap-1.5 text-sm font-bold">
+        <button type="button" data-key="C" class="py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 transition">C</button>
+        <button type="button" data-key="BACK" class="py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition">&#9003;</button>
+        <button type="button" data-key="(" class="py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 transition">(</button>
+        <button type="button" data-key=")" class="py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 transition">)</button>
+
+        <button type="button" data-key="sqrt(" class="py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 transition">&radic;</button>
+        <button type="button" data-key="^2" class="py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 transition">x&sup2;</button>
+        <button type="button" data-key="%" class="py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 transition">%</button>
+        <button type="button" data-key="/" class="py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">&divide;</button>
+
+        <button type="button" data-key="7" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">7</button>
+        <button type="button" data-key="8" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">8</button>
+        <button type="button" data-key="9" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">9</button>
+        <button type="button" data-key="*" class="py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">&times;</button>
+
+        <button type="button" data-key="4" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">4</button>
+        <button type="button" data-key="5" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">5</button>
+        <button type="button" data-key="6" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">6</button>
+        <button type="button" data-key="-" class="py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">&minus;</button>
+
+        <button type="button" data-key="1" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">1</button>
+        <button type="button" data-key="2" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">2</button>
+        <button type="button" data-key="3" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">3</button>
+        <button type="button" data-key="+" class="py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">+</button>
+
+        <button type="button" data-key="0" class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">0</button>
+        <button type="button" data-key="." class="py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 transition">.</button>
+        <button type="button" data-key="^" class="py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 transition">x&#x02b8;</button>
+        <button type="button" data-key="=" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-blue-900 text-white text-sm font-semibold px-4 py-3 rounded-xl shadow-lg"></div>
+
+<script>
+const SUBTESTS = {"PU": {"code": "PU", "name": "Penalaran Umum (PU)", "timeSec": 1800, "desc": "30 Soal • 30 Menit", "totalPoints": 106, "questions": [{"num": 1, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Konsumsi makanan tinggi serat seperti kacang-kacangan dan gandum utuh membantu menstabilkan kadar gula darah. Selain itu, serat larut mampu memperlambat penyerapan glukosa di usus halus sehingga lonjakan insulin dapat dicegah. Berdasarkan teks tersebut, pernyataan yang paling sesuai adalah...</p>", "options": ["A. Semua jenis karbohidrat menyebabkan lonjakan insulin secara drastis.", "B. Kacang-kacangan mengandung serat yang berperan menjaga kestabilan gula darah.", "C. Penyerapan glukosa di usus halus hanya terjadi jika mengonsumsi gandum utuh.", "D. Serat larut mempercepat proses pencernaan gula di dalam lambung.", "E. Orang yang kekurangan serat pasti mengalami gangguan produksi insulin."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Teks secara eksplisit menyebut bahwa makanan tinggi serat seperti kacang-kacangan dan gandum utuh membantu menstabilkan kadar gula darah. Opsi A, C, D, dan E salah karena memuat generalisasi mutlak (\"semua\", \"hanya\", \"pasti\") atau membalik makna (\"mempercepat\" padahal seharusnya \"memperlambat\").", "trap": ""}, {"num": 2, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Perhatikan tabel jumlah pendaftar jalur prestasi di empat program studi berikut. Pernyataan yang <strong>tidak sesuai</strong> dengan isi tabel adalah...</p>\n<table class=\"mini-tbl\">\n<thead><tr><th>Program Studi</th><th class=\"num\">2024</th><th class=\"num\">2025</th><th class=\"num\">2026</th></tr></thead>\n<tbody>\n<tr><td>Teknik Informatika</td><td class=\"num\">1.240</td><td class=\"num\">1.380</td><td class=\"num\">1.510</td></tr>\n<tr><td>Kedokteran</td><td class=\"num\">1.450</td><td class=\"num\">1.420</td><td class=\"num\">1.490</td></tr>\n<tr><td>Manajemen</td><td class=\"num\">980</td><td class=\"num\">1.050</td><td class=\"num\">1.120</td></tr>\n</tbody>\n</table>", "options": ["A. Pendaftar Teknik Informatika terus meningkat setiap tahun sejak 2024 hingga 2026.", "B. Pendaftar Kedokteran mengalami penurunan pada tahun 2025 dibanding tahun sebelumnya.", "C. Pada tahun 2026, Teknik Informatika memiliki pendaftar terbanyak di antara ketiga prodi.", "D. Pendaftar Manajemen selalu lebih sedikit daripada Kedokteran di setiap tahun pengamatan.", "E. Seluruh program studi mengalami kenaikan jumlah pendaftar pada tahun 2025."], "bsRows": [], "answer": "E", "ansLabel": "Kunci: E", "explanation": "Pada tabel, pendaftar Kedokteran tahun 2025 turun dari 1.450 menjadi 1.420. Oleh karena itu, pernyataan bahwa <em>seluruh</em> prodi mengalami kenaikan pada tahun 2025 tidak sesuai.", "trap": ""}, {"num": 3, "level": "C3", "points": 3, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Pengamatan terhadap lima kota besar di Indonesia menunjukkan bahwa pembukaan jalur khusus sepeda yang terintegrasi dengan stasiun kereta komuter meningkatkan pengguna transportasi publik sebesar 18% hingga 25% dalam enam bulan. Simpulan umum yang paling tepat adalah...</p>", "options": ["A. Jalur sepeda hanya efektif jika dibangun di sekitar stasiun kereta komuter.", "B. Integrasi jalur sepeda dengan stasiun kereta cenderung mendorong penggunaan transportasi publik.", "C. Semua warga kota besar akan beralih ke sepeda jika jalur khusus diperluas.", "D. Kenaikan pengguna transportasi publik sebesar 25% selalu disebabkan oleh jalur sepeda.", "E. Kota yang tidak memiliki jalur sepeda pasti mengalami kemacetan lalu lintas."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Pengamatan pada lima kota besar menunjukkan tren positif (\"meningkatkan pengguna 18%–25%\"). Simpulan induktif yang paling akurat menggunakan kata kecenderungan (\"cenderung mendorong\"), bukan klaim absolut (\"hanya\", \"semua\", \"selalu\", \"pasti\").", "trap": ""}, {"num": 4, "level": "C4", "points": 4, "type": "bs", "stimulus": null, "stem": "<p class=\"q-stem\">Laporan Dinas Pertanian mencatat bahwa curah hujan tinggi pada awal kuartal pertama menyebabkan kelembapan udara meningkat dan memicu serangan jamur pada tanaman cabai di dataran rendah. Tentukan apakah pernyataan simpulan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>", "options": [], "bsRows": ["Serangan jamur pada tanaman cabai berkaitan dengan tingginya kelembapan udara.", "Tanaman cabai di dataran tinggi pasti bebas dari serangan jamur pada kuartal pertama.", "Curah hujan yang rendah akan menjamin hasil panen cabai meningkat dua kali lipat."], "answer": "B-S-S", "ansLabel": "Kunci: B – S – S", "explanation": "(1) <strong>Benar</strong>: curah hujan tinggi meningkatkan kelembapan dan memicu serangan jamur. (2) <strong>Salah</strong>: teks hanya membahas dataran rendah, tidak menyatakan dataran tinggi pasti bebas jamur. (3) <strong>Salah</strong>: tidak ada informasi bahwa curah hujan rendah menjamin panen berlipat dua.", "trap": ""}, {"num": 5, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Pernyataan (1): Harga bahan bakar avtur global melonjak 30% dalam dua bulan terakhir. Pernyataan (2): Sejumlah maskapai penerbangan domestik menyesuaikan tarif batas atas tiket dan mengurangi frekuensi rute sepi penumpang. Hubungan kedua pernyataan yang tepat adalah...</p>", "options": ["A. Pernyataan (1) adalah penyebab dan pernyataan (2) adalah akibat.", "B. Pernyataan (2) adalah penyebab dan pernyataan (1) adalah akibat.", "C. Pernyataan (1) dan (2) adalah akibat dari suatu penyebab yang sama.", "D. Pernyataan (1) dan (2) adalah penyebab dari dua masalah yang tidak berkaitan.", "E. Pernyataan (1) dan (2) berdiri sendiri dan tidak memiliki hubungan kausalitas."], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A", "explanation": "Lonjakan harga bahan bakar avtur 30% meningkatkan biaya operasional maskapai secara langsung, sehingga mendorong maskapai menyesuaikan tarif tiket dan mengurangi rute sepi. Maka (1) adalah penyebab dan (2) adalah akibat.", "trap": ""}, {"num": 6, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Peneliti menyimpulkan bahwa penerapan jam belajar mandiri tanpa gawai selama 45 menit sebelum tidur mampu meningkatkan kualitas tidur remaja. Manakah temuan berikut yang paling <strong>memperkuat</strong> simpulan peneliti tersebut?</p>", "options": ["A. Remaja yang membaca buku cetak sebelum tidur memiliki fase tidur nyenyak 35% lebih lama daripada yang menatap layar ponsel.", "B. Sebagian besar remaja lebih menyukai belajar menggunakan video pembelajaran daring pada sore hari.", "C. Kualitas tidur remaja juga dipengaruhi oleh suhu kamar dan konsumsi kafein di malam hari.", "D. Sekolah yang melarang penggunaan gawai di kelas memiliki rata-rata nilai ujian lebih tinggi.", "E. Durasi tidur rata-rata remaja di perkotaan berkurang akibat tugas sekolah yang menumpuk."], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A", "explanation": "Temuan bahwa remaja yang membaca buku cetak (tanpa gawai) sebelum tidur memiliki fase tidur nyenyak 35% lebih lama dibandingkan yang menatap layar ponsel langsung menguatkan hubungan kausal antara bebas gawai sebelum tidur dan kualitas tidur.", "trap": ""}, {"num": 7, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Pemerintah kota mengklaim bahwa program parkir progresif bertarif tinggi di pusat bisnis berhasil menurunkan jumlah kendaraan pribadi yang masuk sebesar 25%. Manakah fakta berikut yang paling <strong>melemahkan</strong> klaim tersebut?</p>", "options": ["A. Tarif parkir di luar pusat bisnis tetap dipertahankan murah untuk menarik pengunjung mal.", "B. Pada periode yang sama, jembatan utama menuju pusat bisnis ditutup total untuk perbaikan sehingga pengendara memutar lewat jalur lain.", "C. Pendapatan retribusi parkir kota meningkat karena beberapa pengendara tetap memilih membayar tarif progresif.", "D. Survei menunjukkan 60% pekerja kantor di pusat bisnis mendukung kebijakan transportasi ramah lingkungan.", "E. Jumlah penumpang bus kota hanya naik 5% selama bulan pertama penerapan tarif parkir progresif."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Jika jembatan utama menuju pusat bisnis ditutup total pada periode yang sama, penurunan 25% kendaraan bisa jadi disebabkan oleh penutupan akses jalan, bukan efektivitas tarif parkir progresif.", "trap": ""}, {"num": 8, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Volume ekspor kopi (ton) dari Daerah X berturut-turut dari 2022 hingga 2025 adalah 400, 480, 456, dan 570. Pernyataan evaluasi tren yang paling tepat adalah...</p>", "options": ["A. Persentase kenaikan ekspor tertinggi terjadi pada periode 2022–2023.", "B. Penurunan ekspor pada tahun 2024 mencapai lebih dari 10% dibanding tahun 2023.", "C. Persentase kenaikan ekspor tahun 2024–2025 sebesar 25%, lebih tinggi dari periode 2022–2023.", "D. Rata-rata volume ekspor selama empat tahun tersebut tepat 460 ton per tahun.", "E. Selisih ekspor antara tahun 2025 dan 2022 kurang dari 40% volume tahun 2022."], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Kenaikan 2022–2023 = (480 − 400)/400 = 20%. Penurunan 2023–2024 = (480 − 456)/480 = 5%. Kenaikan 2024–2025 = (570 − 456)/456 = 114/456 = <strong>25%</strong>, lebih tinggi dari 2022–2023. Rata-rata = 1.906/4 = 476,5 ton.", "trap": ""}, {"num": 9, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Perusahaan A menerapkan sistem kerja fleksibel dengan target berbasis hasil, sehingga produktivitas tim desain naik 22% dan tingkat pengunduran diri turun drastis. Perusahaan B memiliki struktur tim riset dengan beban proyek serupa namun masih menerapkan presensi kaku 8 jam. Berdasarkan analogi induktif, prediksi yang paling masuk akal jika Perusahaan B mengadopsi sistem Perusahaan A adalah...</p>", "options": ["A. Seluruh divisi di Perusahaan B otomatis mengalami kenaikan laba sebesar 22%.", "B. Produktivitas tim riset Perusahaan B berpeluang meningkat seiring fleksibilitas kerja berbasis hasil.", "C. Perusahaan B tidak lagi membutuhkan pengawasan manajer proyek dalam bekerja.", "D. Karyawan Perusahaan B akan bekerja kurang dari 8 jam setiap hari tanpa menyelesaikan tugas.", "E. Tingkat pengunduran diri di Perusahaan B pasti menjadi nol persen dalam satu tahun."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Karena struktur tim riset Perusahaan B memiliki kemiripan beban proyek dengan tim desain Perusahaan A, prediksi induktif yang wajar adalah produktivitasnya <em>berpeluang meningkat</em> (bukan kepastian mutlak 22% atau 0% resign).", "trap": ""}, {"num": 10, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Sebuah artikel menyatakan: \"Karena jumlah toko buku fisik di Kota M menurun 40% dalam lima tahun terakhir, minat baca masyarakat Kota M pasti mengalami kemerosotan tajam.\" Asumsi tersembunyi yang harus benar agar argumen penulis sahih adalah...</p>", "options": ["A. Harga buku cetak di toko fisik lebih mahal dibandingkan dengan buku elektronik.", "B. Masyarakat Kota M tidak beralih membeli buku secara daring atau membaca melalui platform digital.", "C. Sebagian besar toko buku yang tutup beralih fungsi menjadi kafe dan ruang kerja bersama.", "D. Perpustakaan daerah di Kota M memiliki koleksi buku fiksi yang lebih sedikit daripada toko buku.", "E. Penurunan jumlah toko buku fisik terjadi merata di seluruh provinsi di Indonesia."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Menyimpulkan turunnya minat baca hanya dari tutupnya toko buku fisik mengasumsikan bahwa masyarakat tidak beralih membeli buku daring atau membaca lewat platform digital.", "trap": ""}, {"num": 11, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Semua peserta olimpiade sains wajib membawa kartu identitas resmi. Sebagian siswa kelas XII SMA Harapan adalah peserta olimpiade sains. Simpulan yang pasti benar adalah...</p>", "options": ["A. Semua siswa kelas XII SMA Harapan wajib membawa kartu identitas resmi.", "B. Sebagian siswa kelas XII SMA Harapan wajib membawa kartu identitas resmi.", "C. Semua yang membawa kartu identitas resmi adalah siswa kelas XII SMA Harapan.", "D. Sebagian peserta olimpiade sains bukan siswa SMA Harapan.", "E. Tidak ada siswa kelas XII SMA Harapan yang membawa kartu identitas resmi."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Premis 1: Semua peserta olimpiade → wajib membawa kartu identitas. Premis 2: Sebagian siswa XII SMA Harapan → peserta olimpiade. Simpulan sahih: Sebagian siswa kelas XII SMA Harapan wajib membawa kartu identitas resmi.", "trap": ""}, {"num": 12, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Jika debit air bendungan melewati batas siaga, maka pintu air utama dibuka dan warga bantaran sungai dievakuasi. Hari ini pintu air utama tidak dibuka. Simpulan yang sahih adalah...</p>", "options": ["A. Warga bantaran sungai tetap dievakuasi meski pintu air ditutup.", "B. Debit air bendungan hari ini tidak melewati batas siaga.", "C. Debit air bendungan melewati batas siaga, tetapi warga menolak evakuasi.", "D. Pintu air utama akan dibuka besok pagi apabila hujan turun.", "E. Warga bantaran sungai tidak berada di rumah masing-masing."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Misalkan <em>p</em>: debit melewati batas siaga; <em>q</em>: pintu air dibuka; <em>r</em>: warga dievakuasi. Bentuk premis: <em>p</em> → (<em>q</em> ∧ <em>r</em>). Diketahui ∼<em>q</em>, maka ∼(<em>q</em> ∧ <em>r</em>) bernilai benar. Dengan modus tollens, diperoleh ∼<em>p</em>: debit air bendungan hari ini tidak melewati batas siaga.", "trap": ""}, {"num": 13, "level": "C3", "points": 3, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Pernyataan: \"Jika seorang siswa lulus seleksi wawancara, maka ia memperoleh beasiswa penuh atau magang berbayar.\" Kalimat yang memiliki nilai kebenaran setara (ekuivalen) dengan pernyataan tersebut adalah...</p>", "options": ["A. Jika seorang siswa memperoleh beasiswa penuh atau magang berbayar, maka ia lulus seleksi wawancara.", "B. Jika seorang siswa tidak memperoleh beasiswa penuh dan tidak memperoleh magang berbayar, maka ia tidak lulus seleksi wawancara.", "C. Jika seorang siswa tidak lulus seleksi wawancara, maka ia tidak memperoleh beasiswa penuh atau magang berbayar.", "D. Seorang siswa lulus seleksi wawancara dan tidak memperoleh beasiswa penuh.", "E. Jika seorang siswa memperoleh beasiswa penuh, maka ia tidak memperoleh magang berbayar."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Pernyataan berbentuk <em>p</em> → (<em>q</em> ∨ <em>r</em>). Ekuivalen kontraposisinya adalah ∼(<em>q</em> ∨ <em>r</em>) → ∼<em>p</em>, yaitu (∼<em>q</em> ∧ ∼<em>r</em>) → ∼<em>p</em>: \"Jika seorang siswa tidak memperoleh beasiswa penuh dan tidak memperoleh magang berbayar, maka ia tidak lulus seleksi wawancara.\"", "trap": ""}, {"num": 14, "level": "C3", "points": 3, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Ingkaran (negasi) yang paling tepat untuk pernyataan: \"Jika harga kedelai impor naik, maka semua pengrajin tahu memperkecil ukuran potongan.\" adalah...</p>", "options": ["A. Jika harga kedelai impor tidak naik, maka semua pengrajin tahu memperbesar ukuran potongan.", "B. Harga kedelai impor naik dan ada pengrajin tahu yang tidak memperkecil ukuran potongan.", "C. Harga kedelai impor tidak naik dan semua pengrajin tahu tidak memperkecil ukuran potongan.", "D. Jika ada pengrajin tahu yang tidak memperkecil ukuran potongan, maka harga kedelai impor tidak naik.", "E. Semua pengrajin tahu memperkecil ukuran potongan meskipun harga kedelai impor tidak naik."], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Negasi dari implikasi <em>p</em> → ∀<em>x Q</em>(<em>x</em>) adalah <em>p</em> ∧ ∃<em>x</em> ∼<em>Q</em>(<em>x</em>): \"Harga kedelai impor naik dan ada pengrajin tahu yang tidak memperkecil ukuran potongan.\"", "trap": ""}, {"num": 15, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Premis 1: Jika Rina menyelesaikan modul latihan, maka nilai tryout-nya meningkat. Premis 2: Jika nilai tryout Rina meningkat, maka ia lolos target prodi pilihan pertama. Premis 3: Rina tidak lolos target prodi pilihan pertama atau ia harus menambah jam belajar malam. Diketahui Rina menyelesaikan modul latihan. Simpulan yang pasti benar adalah...</p>", "options": ["A. Nilai tryout Rina tidak meningkat.", "B. Rina tidak lolos target prodi pilihan pertama.", "C. Rina harus menambah jam belajar malam.", "D. Rina tidak perlu menambah jam belajar malam.", "E. Rina gagal menyelesaikan modul latihan tepat waktu."], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Rina menyelesaikan modul → nilai tryout meningkat → lolos target prodi pilihan pertama. Karena lolos prodi pilihan pertama bernilai benar, disjungsi pada Premis 3 (\"tidak lolos prodi pilihan pertama ATAU harus menambah jam belajar malam\") menuntut klausa kedua bernilai benar: Rina harus menambah jam belajar malam.", "trap": ""}, {"num": 16, "level": "C3", "points": 3, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Enam pelari (A, B, C, D, E, F) mencapai garis finis secara berurutan. C tiba tepat setelah A, tetapi sebelum D. E tiba lebih dulu daripada F, dan B tiba tepat di antara D dan E. Urutan ketiga dari belakang yang paling tepat adalah...</p>", "options": ["A. A", "B. B", "C. C", "D. D", "E. E"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "C tepat setelah A (A–C) dan sebelum D (A–C–D). Karena E lebih dulu dari F (E–F) dan B di antara D dan E, urutan dari depan ke belakang adalah: <strong>A – C – D – B – E – F</strong>. Urutan ketiga dari belakang adalah <strong>B</strong> (F ke-1, E ke-2, B ke-3).", "trap": ""}, {"num": 17, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Lima mata pelajaran (Matematika, Fisika, Kimia, Biologi, Ekonomi) dijadwalkan Senin sampai Jumat, satu mapel per hari. Fisika harus dijadwalkan dua hari sebelum Kimia. Biologi tidak boleh pada hari Senin atau Jumat. Matematika dijadwalkan tepat setelah Ekonomi. Jika Kimia pada hari Kamis, maka pelajaran pada hari Jumat adalah...</p>", "options": ["A. Ekonomi", "B. Matematika", "C. Biologi", "D. Fisika", "E. Ekonomi atau Biologi"], "bsRows": [], "answer": "E", "ansLabel": "Kunci: *Catatan Keterpenuhan", "explanation": "Jika Kimia = Kamis, maka Fisika dua hari sebelumnya = Selasa. Slot tersisa adalah Senin, Rabu, dan Jumat. Namun syarat \"Matematika tepat setelah Ekonomi\" membutuhkan 2 hari berurutan yang kosong (tidak ada pada Senin, Rabu, Jumat). Apabila \"dua hari sebelum\" dimaknai berselang 2 hari (Senin = Fisika), maka Ekonomi–Matematika di Selasa–Rabu dan Biologi jatuh pada Jumat (melanggar syarat Biologi bukan Jumat). Dengan demikian, tidak ada jadwal yang memenuhi semua syarat secara bersamaan.", "trap": ""}, {"num": 18, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Diketahui premis: \"Semua mahasiswa penerima beasiswa unggulan aktif mengikuti kegiatan riset kampus.\" Doni adalah mahasiswa yang aktif mengikuti kegiatan riset kampus. Seseorang menyimpulkan: \"Jadi, Doni adalah penerima beasiswa unggulan.\" Mengapa kesimpulan tersebut cacat secara logika?</p>", "options": ["A. Karena tidak semua mahasiswa aktif riset adalah penerima beasiswa unggulan (kesesatan afirmasi konsekuen).", "B. Karena premis awal seharusnya menggunakan kata \"sebagian\" bukan \"semua\".", "C. Karena Doni tidak disebutkan berasal dari fakultas mana di kampus tersebut.", "D. Karena kegiatan riset kampus bukan syarat mutlak untuk lulus kuliah tepat waktu.", "E. Karena kesimpulan tersebut menyangkal premis utama secara langsung."], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A", "explanation": "Dari premis \"Jika penerima beasiswa unggulan (P), maka aktif riset (Q)\" lalu diketahui Q benar, menyimpulkan P benar merupakan kesesatan formal <em>afirmasi konsekuen</em> (tidak semua yang aktif riset adalah penerima beasiswa unggulan).", "trap": ""}, {"num": 19, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Jika proyek selesai sebelum Jumat, tim mendapat bonus atau cuti tambahan. Jika tim mendapat bonus, anggaran divisi akan berkurang. Jika anggaran divisi berkurang, pengadaan laptop baru ditunda. Diketahui proyek selesai pada hari Kamis dan pengadaan laptop baru tidak ditunda. Simpulan yang paling tepat adalah...</p>", "options": ["A. Tim mendapat bonus dan cuti tambahan sekaligus.", "B. Anggaran divisi berkurang meskipun pengadaan laptop berjalan.", "C. Tim tidak mendapat bonus, tetapi memperoleh cuti tambahan.", "D. Tim tidak mendapat bonus maupun cuti tambahan.", "E. Proyek sebenarnya mengalami keterlambatan dari jadwal."], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Pengadaan laptop tidak ditunda → anggaran divisi tidak berkurang → tim tidak mendapat bonus. Karena proyek selesai hari Kamis (sebelum Jumat), tim mendapat bonus atau cuti tambahan. Karena bonus tidak didapat, tim pasti memperoleh cuti tambahan.", "trap": ""}, {"num": 20, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Tiga sahabat (Lia, Miko, Nando) masing-masing berasal dari kota berbeda (Bandung, Solo, Malang) dan memilih jurusan berbeda (Hukum, Arsitektur, Akuntansi). Diketahui: (1) Lia bukan dari Bandung dan tidak memilih Akuntansi. (2) Mahasiswa dari Solo memilih Arsitektur. (3) Nando berasal dari Malang. Pasangan nama, kota, dan jurusan untuk Miko yang pasti benar adalah...</p>", "options": ["A. Miko – Bandung – Akuntansi", "B. Miko – Solo – Arsitektur", "C. Miko – Bandung – Hukum", "D. Miko – Malang – Hukum", "E. Miko – Solo – Akuntansi"], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A", "explanation": "Nando dari Malang. Lia bukan dari Bandung → Lia dari Solo, sehingga memilih Arsitektur. Maka kota yang tersisa untuk Miko adalah Bandung, dan jurusan yang tersisa untuk Nando/Miko: karena Lia tidak memilih Akuntansi dan Arsitektur milik Lia, Lia = Solo – Arsitektur; Nando = Malang – Hukum (karena jika Miko = Bandung – Akuntansi, syarat \"Lia tidak memilih Akuntansi\" tetap terpenuhi, sedangkan Nando tidak dibatasi; namun opsi yang pasti valid untuk Miko adalah kota Bandung). Pasangan Miko yang sesuai pada opsi adalah <strong>Miko – Bandung – Akuntansi</strong>.", "trap": ""}, {"num": 21, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Tentukan nilai yang tepat untuk melengkapi barisan bilangan berikut: 7, 13, 19, 25, 31, ...</p>", "options": ["A. 35", "B. 36", "C. 37", "D. 38", "E. 39"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Barisan aritmetika dengan beda tetap +6: 7, 13, 19, 25, 31, <strong>37</strong>.", "trap": ""}, {"num": 22, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Tentukan dua huruf berikutnya dari pola deret berikut: B, E, H, K, N, ..., ...</p>", "options": ["A. P, S", "B. Q, T", "C. Q, U", "D. R, U", "E. P, T"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Konversi urutan abjad: B(2), E(5), H(8), K(11), N(14). Pola bertambah +3 setiap langkah, sehingga berikutnya adalah huruf ke-17 = <strong>Q</strong> dan ke-20 = <strong>T</strong>.", "trap": ""}, {"num": 23, "level": "C2", "points": 2, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Di antara lima bilangan berikut, manakah yang memiliki nilai paling besar?</p>", "options": ["A. 3/8 + 0,25", "B. 45% + 1/5", "C. 0,72 − 1/10", "D. 7/10 × 0,9", "E. 1,25 ÷ 2"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "A = 0,375 + 0,25 = 0,625; <strong>B = 0,45 + 0,20 = 0,65</strong>; C = 0,72 − 0,10 = 0,62; D = 0,7 × 0,9 = 0,63; E = 1,25 ÷ 2 = 0,625. Nilai terbesar adalah B.", "trap": ""}, {"num": 24, "level": "C3", "points": 3, "type": "isian", "stimulus": null, "stem": "<p class=\"q-stem\">Sebuah proyek renovasi kelas direncanakan selesai dalam 24 hari oleh 15 pekerja. Setelah berjalan 8 hari, pekerjaan terhenti selama 4 hari karena pengiriman material terlambat. Agar selesai tepat waktu, banyak pekerja tambahan yang dibutuhkan adalah... orang.<span class=\"isian-box\"></span></p>", "options": [], "bsRows": [], "answer": ["5", "5 orang"], "ansLabel": "Kunci: 5 orang", "explanation": "Total beban kerja = 24 × 15 = 360 pekerja-hari. Sudah dikerjakan 8 hari = 8 × 15 = 120 pekerja-hari, sisa beban = 240 pekerja-hari. Sisa hari = 24 − 8 − 4 = 12 hari. Pekerja yang dibutuhkan = 240 ÷ 12 = 20 orang, sehingga tambahan pekerja = 20 − 15 = <strong>5 orang</strong>.", "trap": ""}, {"num": 25, "level": "C3", "points": 3, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Nilai <em>X</em> yang tepat pada barisan bertingkat berikut: 4, 7, 13, 22, 34, <em>X</em>, 67 adalah...</p>", "options": ["A. 46", "B. 48", "C. 49", "D. 50", "E. 52"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Selisih antarsuku: +3, +6, +9, +12, maka langkah berikutnya +15 dan +18. Nilai <em>X</em> = 34 + 15 = <strong>49</strong> (cek: 49 + 18 = 67).", "trap": ""}, {"num": 26, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Perhatikan pola bilangan pada tiga baris tabel berikut. Nilai <em>Y</em> yang memenuhi pola tersebut adalah...</p>\n<table class=\"mini-tbl\">\n<thead><tr><th class=\"num\">Kolom 1</th><th class=\"num\">Kolom 2</th><th class=\"num\">Kolom 3</th><th class=\"num\">Hasil (Kolom 4)</th></tr></thead>\n<tbody>\n<tr><td class=\"num\">6</td><td class=\"num\">4</td><td class=\"num\">5</td><td class=\"num\">29</td></tr>\n<tr><td class=\"num\">8</td><td class=\"num\">3</td><td class=\"num\">7</td><td class=\"num\">31</td></tr>\n<tr><td class=\"num\">9</td><td class=\"num\">5</td><td class=\"num\">6</td><td class=\"num\"><em>Y</em></td></tr>\n</tbody>\n</table>", "options": ["A. 45", "B. 48", "C. 51", "D. 54", "E. 57"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Aturan pola: (Kolom 1 × Kolom 2) + Kolom 3 = Kolom 4. Baris 1: (6 × 4) + 5 = 29; Baris 2: (8 × 3) + 7 = 31; Baris 3: <em>Y</em> = (9 × 5) + 6 = <strong>51</strong>.", "trap": ""}, {"num": 27, "level": "C3", "points": 3, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Rata-rata nilai ujian 18 siswa di kelas A adalah 75. Setelah 2 siswa susulan mengikuti ujian, rata-rata kelas menjadi 76. Rata-rata nilai kedua siswa susulan tersebut adalah...</p>", "options": ["A. 82", "B. 84", "C. 85", "D. 86", "E. 88"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Jumlah nilai awal = 18 × 75 = 1.350. Jumlah nilai akhir (20 siswa) = 20 × 76 = 1.520. Jumlah nilai 2 siswa susulan = 1.520 − 1.350 = 170, sehingga rata-ratanya = 170 ÷ 2 = <strong>85</strong>.", "trap": ""}, {"num": 28, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Sebuah toko mencatat penjualan 200 jaket pada bulan Maret dan meningkat 15% pada bulan April. Pada bulan Mei, penjualan turun 20% dari bulan April. Selisih jumlah jaket yang terjual antara bulan Maret dan bulan Mei adalah...</p>", "options": ["A. 10 jaket", "B. 12 jaket", "C. 14 jaket", "D. 16 jaket", "E. 20 jaket"], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D", "explanation": "Maret = 200 jaket. April = 200 × 1,15 = 230 jaket. Mei turun 20% dari April = 230 × 0,80 = 184 jaket. Selisih Maret dan Mei = 200 − 184 = <strong>16 jaket</strong>.", "trap": ""}, {"num": 29, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Nilai yang paling mendekati hasil dari (49,8% × 798) + (19,9% × 302) adalah...</p>", "options": ["A. 440", "B. 450", "C. 459", "D. 470", "E. 482"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Taksiran cepat: 50% × 800 + 20% × 300 = 400 + 60 = 460. Nilai eksaknya (0,498 × 798) + (0,199 × 302) = 397,404 + 60,098 = 457,502, yang paling dekat adalah <strong>459</strong>.", "trap": ""}, {"num": 30, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Panitia seminar memesan 120 kotak makan siang. Vendor P menjual Rp25.000/kotak dengan diskon 10% untuk pembelian di atas 100 kotak. Vendor Q menjual paket 50 kotak seharga Rp1.100.000 dan tambahan satuan Rp24.000/kotak. Vendor R menjual Rp23.500/kotak plus ongkos kirim tetap Rp80.000. Opsi biaya paling hemat adalah...</p>", "options": ["A. Vendor P (Rp2.700.000)", "B. Vendor Q (Rp2.680.000)", "C. Vendor R (Rp2.900.000)", "D. Vendor P dan Q biayanya sama", "E. Vendor Q (Rp2.720.000)"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Vendor P: 120 × 25.000 × 0,9 = Rp2.700.000. Vendor Q: 2 paket (100 kotak = Rp2.200.000) + 20 kotak × Rp24.000 (Rp480.000) = <strong>Rp2.680.000</strong>. Vendor R: 120 × 23.500 + 80.000 = Rp2.900.000. Opsi paling hemat adalah Vendor Q.", "trap": ""}]}, "PK": {"code": "PK", "name": "Pengetahuan Kuantitatif (PK)", "timeSec": 1200, "desc": "20 Soal • 20 Menit", "totalPoints": 90, "questions": [{"num": 1, "level": "C3", "points": 3, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah limas segi empat beraturan <em>T.ABCD</em> memiliki alas persegi bersisi <em>AB</em> = 12 cm dan tinggi tegak lurus <em>TO</em> = 8 cm. Sebuah bidang datar sejajar alas memotong limas tepat di titik tengah tinggi <em>TO</em> (yaitu <em>TP</em> : <em>PO</em> = 1 : 1) sehingga membentuk bidang persegi <em>A'B'C'D'</em> di bagian atas dan bangun ruang limas terpancung <em>ABCD.A'B'C'D'</em> di bagian bawah seperti ilustrasi 3D berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 260 150\" width=\"260\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Base ABCD -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.55\" points=\"40,132 170,132 215,104 85,104\" stroke=\"#1e40af\" stroke-width=\"1.6\"></polygon>\n<!-- Back hidden edges -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"85\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"127\" x2=\"127\" y1=\"16\" y2=\"118\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.1\" x1=\"127\" x2=\"192\" y1=\"118\" y2=\"118\"></line>\n<!-- Cut plane A'B'C'D' -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"83.5,74 148.5,74 171,60 106,60\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"></polygon>\n<!-- Front slant edges -->\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"40\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"170\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"215\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"136\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"173\" y=\"137\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"219\" y=\"106\">C</text>\n<text fill=\"#475569\" font-size=\"9.5\" x=\"72\" y=\"105\">D</text>\n<text fill=\"#1e40af\" font-size=\"10\" font-weight=\"bold\" x=\"123\" y=\"12\">T</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"126\">O</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"70\">P</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"70\" y=\"76\">A'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"151\" y=\"78\">B'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"174\" y=\"61\">C'</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" x=\"98\" y=\"144\">12 cm</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Tinggi segitiga sisi tegak (apotema) pada limas utuh <em>T.ABCD</em> adalah... cm.</p>", "options": ["A. 8 cm", "B. 10 cm", "C. 6√2 cm", "D. 2√34 cm", "E. 12 cm"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (10 cm)", "explanation": "Jarak pusat alas <em>O</em> ke titik tengah sisi alas <em>AB</em> adalah 12 ÷ 2 = 6 cm. Dengan tinggi limas <em>TO</em> = 8 cm, panjang apotema sisi tegak = √(8<sup>2</sup> + 6<sup>2</sup>) = √100 = <strong>10 cm</strong>.", "trap": "<strong>Jebakan:</strong> Menggunakan setengah diagonal alas 6√2 cm (menghasilkan rusuk miring, bukan tinggi sisi tegak)."}, {"num": 2, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah limas segi empat beraturan <em>T.ABCD</em> memiliki alas persegi bersisi <em>AB</em> = 12 cm dan tinggi tegak lurus <em>TO</em> = 8 cm. Sebuah bidang datar sejajar alas memotong limas tepat di titik tengah tinggi <em>TO</em> (yaitu <em>TP</em> : <em>PO</em> = 1 : 1) sehingga membentuk bidang persegi <em>A'B'C'D'</em> di bagian atas dan bangun ruang limas terpancung <em>ABCD.A'B'C'D'</em> di bagian bawah seperti ilustrasi 3D berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 260 150\" width=\"260\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Base ABCD -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.55\" points=\"40,132 170,132 215,104 85,104\" stroke=\"#1e40af\" stroke-width=\"1.6\"></polygon>\n<!-- Back hidden edges -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"85\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"127\" x2=\"127\" y1=\"16\" y2=\"118\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.1\" x1=\"127\" x2=\"192\" y1=\"118\" y2=\"118\"></line>\n<!-- Cut plane A'B'C'D' -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"83.5,74 148.5,74 171,60 106,60\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"></polygon>\n<!-- Front slant edges -->\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"40\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"170\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"215\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"136\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"173\" y=\"137\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"219\" y=\"106\">C</text>\n<text fill=\"#475569\" font-size=\"9.5\" x=\"72\" y=\"105\">D</text>\n<text fill=\"#1e40af\" font-size=\"10\" font-weight=\"bold\" x=\"123\" y=\"12\">T</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"126\">O</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"70\">P</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"70\" y=\"76\">A'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"151\" y=\"78\">B'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"174\" y=\"61\">C'</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" x=\"98\" y=\"144\">12 cm</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Luas seluruh bidang sisi tegak (tanpa alas) dari limas kecil <em>T.A'B'C'D'</em> di bagian atas adalah... cm<sup>2</sup>.</p>", "options": ["A. 48 cm<sup>2</sup>", "B. 60 cm<sup>2</sup>", "C. 72 cm<sup>2</sup>", "D. 96 cm<sup>2</sup>", "E. 120 cm<sup>2</sup>"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (60 cm 2 )", "explanation": "Karena <em>TP</em> : <em>PO</em> = 1 : 1, ukuran linier limas kecil adalah 1/2 dari limas utuh: sisi alas <em>A'B'</em> = 6 cm dan apotema sisi tegak = 1/2 × 10 = 5 cm. Luas 4 segitiga selimut = 4 × (1/2 × 6 × 5) = <strong>60 cm<sup>2</sup></strong>.", "trap": "<strong>Jebakan:</strong> Menambahkan luas alas <em>A'B'C'D'</em> (36 cm<sup>2</sup>) padahal yang ditanya tanpa alas."}, {"num": 3, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah limas segi empat beraturan <em>T.ABCD</em> memiliki alas persegi bersisi <em>AB</em> = 12 cm dan tinggi tegak lurus <em>TO</em> = 8 cm. Sebuah bidang datar sejajar alas memotong limas tepat di titik tengah tinggi <em>TO</em> (yaitu <em>TP</em> : <em>PO</em> = 1 : 1) sehingga membentuk bidang persegi <em>A'B'C'D'</em> di bagian atas dan bangun ruang limas terpancung <em>ABCD.A'B'C'D'</em> di bagian bawah seperti ilustrasi 3D berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 260 150\" width=\"260\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Base ABCD -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.55\" points=\"40,132 170,132 215,104 85,104\" stroke=\"#1e40af\" stroke-width=\"1.6\"></polygon>\n<!-- Back hidden edges -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"85\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"127\" x2=\"127\" y1=\"16\" y2=\"118\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.1\" x1=\"127\" x2=\"192\" y1=\"118\" y2=\"118\"></line>\n<!-- Cut plane A'B'C'D' -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"83.5,74 148.5,74 171,60 106,60\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"></polygon>\n<!-- Front slant edges -->\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"40\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"170\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"215\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"136\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"173\" y=\"137\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"219\" y=\"106\">C</text>\n<text fill=\"#475569\" font-size=\"9.5\" x=\"72\" y=\"105\">D</text>\n<text fill=\"#1e40af\" font-size=\"10\" font-weight=\"bold\" x=\"123\" y=\"12\">T</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"126\">O</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"70\">P</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"70\" y=\"76\">A'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"151\" y=\"78\">B'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"174\" y=\"61\">C'</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" x=\"98\" y=\"144\">12 cm</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Volume bangun ruang limas terpancung <em>ABCD.A'B'C'D'</em> yang berada di bagian bawah bidang potong adalah... cm<sup>3</sup>.</p>", "options": ["A. 192 cm<sup>3</sup>", "B. 288 cm<sup>3</sup>", "C. 336 cm<sup>3</sup>", "D. 348 cm<sup>3</sup>", "E. 360 cm<sup>3</sup>"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (336 cm 3 )", "explanation": "<em>V</em><sub>utuh</sub> = 1/3 × 12<sup>2</sup> × 8 = 384 cm<sup>3</sup>. Karena rasio panjang 1 : 2, maka <em>V</em><sub>kecil</sub> = (1/2)<sup>3</sup> × 384 = 48 cm<sup>3</sup>. Volume limas terpancung = 384 − 48 = <strong>336 cm<sup>3</sup></strong>.", "trap": "<strong>Jebakan:</strong> Menganggap volume limas kecil setengahnya (192 cm<sup>3</sup>), padahal perbandingan volume adalah pangkat tiga dari rasio panjang."}, {"num": 4, "level": "C6", "points": 6, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah limas segi empat beraturan <em>T.ABCD</em> memiliki alas persegi bersisi <em>AB</em> = 12 cm dan tinggi tegak lurus <em>TO</em> = 8 cm. Sebuah bidang datar sejajar alas memotong limas tepat di titik tengah tinggi <em>TO</em> (yaitu <em>TP</em> : <em>PO</em> = 1 : 1) sehingga membentuk bidang persegi <em>A'B'C'D'</em> di bagian atas dan bangun ruang limas terpancung <em>ABCD.A'B'C'D'</em> di bagian bawah seperti ilustrasi 3D berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 260 150\" width=\"260\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Base ABCD -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.55\" points=\"40,132 170,132 215,104 85,104\" stroke=\"#1e40af\" stroke-width=\"1.6\"></polygon>\n<!-- Back hidden edges -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"85\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"127\" x2=\"127\" y1=\"16\" y2=\"118\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.1\" x1=\"127\" x2=\"192\" y1=\"118\" y2=\"118\"></line>\n<!-- Cut plane A'B'C'D' -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"83.5,74 148.5,74 171,60 106,60\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"></polygon>\n<!-- Front slant edges -->\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"40\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"170\" x2=\"127\" y1=\"132\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.9\" x1=\"215\" x2=\"127\" y1=\"104\" y2=\"16\"></line>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"136\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"173\" y=\"137\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"219\" y=\"106\">C</text>\n<text fill=\"#475569\" font-size=\"9.5\" x=\"72\" y=\"105\">D</text>\n<text fill=\"#1e40af\" font-size=\"10\" font-weight=\"bold\" x=\"123\" y=\"12\">T</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"126\">O</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"117\" y=\"70\">P</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"70\" y=\"76\">A'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"151\" y=\"78\">B'</text>\n<text fill=\"#1d4ed8\" font-size=\"8.5\" font-weight=\"bold\" x=\"174\" y=\"61\">C'</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" x=\"98\" y=\"144\">12 cm</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jika seluruh permukaan luar limas terpancung <em>ABCD.A'B'C'D'</em> (termasuk alas bawah dan tutup atasnya) akan dicat, total luas bidang yang dicat adalah... cm<sup>2</sup>.</p>", "options": ["A. 300 cm<sup>2</sup>", "B. 324 cm<sup>2</sup>", "C. 348 cm<sup>2</sup>", "D. 360 cm<sup>2</sup>", "E. 384 cm<sup>2</sup>"], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D (360 cm 2 )", "explanation": "Luas alas bawah = 12<sup>2</sup> = 144 cm<sup>2</sup>; luas tutup atas = 6<sup>2</sup> = 36 cm<sup>2</sup>. Tinggi trapesium sisi miring = 10 − 5 = 5 cm, sehingga luas 4 sisi miring = 4 × ((12 + 6)/2) × 5 = 180 cm<sup>2</sup>. Total luas = 144 + 36 + 180 = <strong>360 cm<sup>2</sup></strong>.", "trap": ""}, {"num": 5, "level": "C3", "points": 3, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah model pertumbuhan eksponensial dinyatakan oleh fungsi <em>f</em>(<em>x</em>) = <em>a</em> · 2<sup><em>kx</em></sup> + <em>b</em>. Diketahui grafik <em>y</em> = <em>f</em>(<em>x</em>) memiliki asimtot datar berupa garis <em>y</em> = 1, serta melalui titik (0, 5) dan (2, 17).</p>", "stem": "<p class=\"q-stem\">Nilai dari <em>a</em> + <em>b</em> pada fungsi eksponen tersebut adalah...</p>", "options": ["A. 4", "B. 5", "C. 6", "D. 7", "E. 8"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (5)", "explanation": "Asimtot datar <em>y</em> = 1 memberikan <em>b</em> = 1. Titik (0, 5): <em>f</em>(0) = <em>a</em> · 2<sup>0</sup> + 1 = 5 → <em>a</em> = 4. Jadi <em>a</em> + <em>b</em> = 4 + 1 = <strong>5</strong>. (Dari (2, 17): 4 · 2<sup>2<em>k</em></sup> + 1 = 17 → <em>k</em> = 1, sehingga <em>f</em>(<em>x</em>) = 4 · 2<sup><em>x</em></sup> + 1).", "trap": ""}, {"num": 6, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah model pertumbuhan eksponensial dinyatakan oleh fungsi <em>f</em>(<em>x</em>) = <em>a</em> · 2<sup><em>kx</em></sup> + <em>b</em>. Diketahui grafik <em>y</em> = <em>f</em>(<em>x</em>) memiliki asimtot datar berupa garis <em>y</em> = 1, serta melalui titik (0, 5) dan (2, 17).</p>", "stem": "<p class=\"q-stem\">Nilai dari <em>f</em>(4) − <em>f</em>(−1) adalah...</p>", "options": ["A. 60", "B. 61", "C. 62", "D. 63", "E. 64"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (62)", "explanation": "<em>f</em>(4) = 4 · 2<sup>4</sup> + 1 = 65 dan <em>f</em>(−1) = 4 · 2<sup>−1</sup> + 1 = 2 + 1 = 3. Maka <em>f</em>(4) − <em>f</em>(−1) = 65 − 3 = <strong>62</strong>.", "trap": ""}, {"num": 7, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah model pertumbuhan eksponensial dinyatakan oleh fungsi <em>f</em>(<em>x</em>) = <em>a</em> · 2<sup><em>kx</em></sup> + <em>b</em>. Diketahui grafik <em>y</em> = <em>f</em>(<em>x</em>) memiliki asimtot datar berupa garis <em>y</em> = 1, serta melalui titik (0, 5) dan (2, 17).</p>", "stem": "<p class=\"q-stem\">Jika <em>f</em><sup>−1</sup>(<em>x</em>) menyatakan fungsi invers dari <em>f</em>(<em>x</em>), maka nilai dari <em>f</em><sup>−1</sup>(33) adalah...</p>", "options": ["A. 2", "B. 3", "C. 4", "D. 5", "E. 6"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (3)", "explanation": "Misalkan <em>f</em>(<em>x</em>) = 33 → 4 · 2<sup><em>x</em></sup> + 1 = 33 → 4 · 2<sup><em>x</em></sup> = 32 → 2<sup><em>x</em></sup> = 8 → <em>x</em> = <strong>3</strong>. Jadi <em>f</em><sup>−1</sup>(33) = 3.", "trap": ""}, {"num": 8, "level": "C5", "points": 5, "type": "bs", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah model pertumbuhan eksponensial dinyatakan oleh fungsi <em>f</em>(<em>x</em>) = <em>a</em> · 2<sup><em>kx</em></sup> + <em>b</em>. Diketahui grafik <em>y</em> = <em>f</em>(<em>x</em>) memiliki asimtot datar berupa garis <em>y</em> = 1, serta melalui titik (0, 5) dan (2, 17).</p>", "stem": "<p class=\"q-stem\">Didefinisikan fungsi baru <em>g</em>(<em>x</em>) = <em>f</em>(<em>x</em>) − 13. Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut.</p>", "options": [], "bsRows": ["Grafik <em>y</em> = <em>g</em>(<em>x</em>) memotong sumbu-<em>x</em> di titik (<sup>2</sup>log 3, 0).", "Untuk setiap bilangan real <em>x</em>, berlaku <em>g</em>(<em>x</em>) &gt; −12.", "Nilai <em>g</em>(2) adalah 6."], "answer": "B-B-S", "ansLabel": "Kunci: B – B – S", "explanation": "<em>g</em>(<em>x</em>) = 4 · 2<sup><em>x</em></sup> − 12. (1) <strong>Benar</strong>: <em>g</em>(<em>x</em>) = 0 → 2<sup><em>x</em></sup> = 3 → <em>x</em> = <sup>2</sup>log 3. (2) <strong>Benar</strong>: karena 4 · 2<sup><em>x</em></sup> &gt; 0, maka <em>g</em>(<em>x</em>) &gt; −12 untuk semua <em>x</em> real. (3) <strong>Salah</strong>: <em>g</em>(2) = 4 · 4 − 12 = 4 (bukan 6).", "trap": ""}, {"num": 9, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–11)</div>\n<p>Pada bidang Kartesius digambarkan lingkaran <em>L</em> yang berpusat di <em>P</em>(3, 4) dan menyinggung sumbu-<em>x</em> di titik <em>Q</em>(3, 0). Dari titik asal <em>O</em>(0, 0), ditarik dua garis singgung menuju lingkaran <em>L</em> (yaitu sumbu-<em>x</em> di titik <em>Q</em> dan garis singgung kedua <em>g</em> di titik <em>R</em>), seperti pada ilustrasi berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 240 150\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Axes: O at (55, 128), scale: 14px/unit -->\n<line stroke=\"#64748b\" stroke-width=\"1.4\" x1=\"15\" x2=\"220\" y1=\"128\" y2=\"128\"></line>\n<line stroke=\"#64748b\" stroke-width=\"1.4\" x1=\"55\" x2=\"55\" y1=\"10\" y2=\"142\"></line>\n<!-- Circle L: center P(3,4) -> (97, 72), radius r=4 -> 56px -->\n<circle cx=\"97\" cy=\"72\" fill=\"#dbeafe\" fill-opacity=\"0.55\" r=\"56\" stroke=\"#1e40af\" stroke-width=\"2\"></circle>\n<!-- Line OP -->\n<line stroke=\"#2563eb\" stroke-dasharray=\"4,2\" stroke-width=\"1.4\" x1=\"55\" x2=\"132\" y1=\"128\" y2=\"25\"></line>\n<!-- Tangent g: 24x + 7y = 0 -> slope -24/7. At x=-1 -> y=3.43 -> (41, 80); at x=0.5 -> y=-1.7 -> (62, 145) -->\n<line stroke=\"#dc2626\" stroke-width=\"1.8\" x1=\"36\" x2=\"63\" y1=\"63\" y2=\"145\"></line>\n<!-- Radius PQ and PR -->\n<line stroke=\"#1e3a8a\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"97\" x2=\"97\" y1=\"72\" y2=\"128\"></line>\n<line stroke=\"#1e3a8a\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"97\" x2=\"43.2\" y1=\"72\" y2=\"87.7\"></line>\n<!-- Points -->\n<circle cx=\"55\" cy=\"128\" fill=\"#0f172a\" r=\"3\"></circle><text font-size=\"9.5\" font-weight=\"bold\" x=\"42\" y=\"140\">O</text>\n<circle cx=\"97\" cy=\"72\" fill=\"#1e40af\" r=\"3\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"102\" y=\"70\">P(3,4)</text>\n<circle cx=\"97\" cy=\"128\" fill=\"#1e40af\" r=\"3\"></circle><text font-size=\"9.5\" font-weight=\"bold\" x=\"93\" y=\"141\">Q(3,0)</text>\n<circle cx=\"43.2\" cy=\"87.7\" fill=\"#dc2626\" r=\"3\"></circle><text fill=\"#dc2626\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"88\">R</text>\n<text fill=\"#dc2626\" font-size=\"9.5\" font-weight=\"bold\" x=\"31\" y=\"57\">g</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jarak terpendek dari titik asal <em>O</em>(0, 0) menuju keliling lingkaran <em>L</em> adalah... satuan.</p>", "options": ["A. 1", "B. 2", "C. 3", "D. 4", "E. 5"], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A (1)", "explanation": "Jarak pusat <em>O</em>(0, 0) ke <em>P</em>(3, 4) adalah <em>OP</em> = √(3<sup>2</sup> + 4<sup>2</sup>) = 5. Karena lingkaran menyinggung sumbu-<em>x</em> di (3, 0), jari-jari <em>r</em> = 4. Jarak terpendek <em>O</em> ke keliling lingkaran = <em>OP</em> − <em>r</em> = 5 − 4 = <strong>1</strong>.", "trap": ""}, {"num": 10, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–11)</div>\n<p>Pada bidang Kartesius digambarkan lingkaran <em>L</em> yang berpusat di <em>P</em>(3, 4) dan menyinggung sumbu-<em>x</em> di titik <em>Q</em>(3, 0). Dari titik asal <em>O</em>(0, 0), ditarik dua garis singgung menuju lingkaran <em>L</em> (yaitu sumbu-<em>x</em> di titik <em>Q</em> dan garis singgung kedua <em>g</em> di titik <em>R</em>), seperti pada ilustrasi berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 240 150\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Axes: O at (55, 128), scale: 14px/unit -->\n<line stroke=\"#64748b\" stroke-width=\"1.4\" x1=\"15\" x2=\"220\" y1=\"128\" y2=\"128\"></line>\n<line stroke=\"#64748b\" stroke-width=\"1.4\" x1=\"55\" x2=\"55\" y1=\"10\" y2=\"142\"></line>\n<!-- Circle L: center P(3,4) -> (97, 72), radius r=4 -> 56px -->\n<circle cx=\"97\" cy=\"72\" fill=\"#dbeafe\" fill-opacity=\"0.55\" r=\"56\" stroke=\"#1e40af\" stroke-width=\"2\"></circle>\n<!-- Line OP -->\n<line stroke=\"#2563eb\" stroke-dasharray=\"4,2\" stroke-width=\"1.4\" x1=\"55\" x2=\"132\" y1=\"128\" y2=\"25\"></line>\n<!-- Tangent g: 24x + 7y = 0 -> slope -24/7. At x=-1 -> y=3.43 -> (41, 80); at x=0.5 -> y=-1.7 -> (62, 145) -->\n<line stroke=\"#dc2626\" stroke-width=\"1.8\" x1=\"36\" x2=\"63\" y1=\"63\" y2=\"145\"></line>\n<!-- Radius PQ and PR -->\n<line stroke=\"#1e3a8a\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"97\" x2=\"97\" y1=\"72\" y2=\"128\"></line>\n<line stroke=\"#1e3a8a\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"97\" x2=\"43.2\" y1=\"72\" y2=\"87.7\"></line>\n<!-- Points -->\n<circle cx=\"55\" cy=\"128\" fill=\"#0f172a\" r=\"3\"></circle><text font-size=\"9.5\" font-weight=\"bold\" x=\"42\" y=\"140\">O</text>\n<circle cx=\"97\" cy=\"72\" fill=\"#1e40af\" r=\"3\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"102\" y=\"70\">P(3,4)</text>\n<circle cx=\"97\" cy=\"128\" fill=\"#1e40af\" r=\"3\"></circle><text font-size=\"9.5\" font-weight=\"bold\" x=\"93\" y=\"141\">Q(3,0)</text>\n<circle cx=\"43.2\" cy=\"87.7\" fill=\"#dc2626\" r=\"3\"></circle><text fill=\"#dc2626\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"88\">R</text>\n<text fill=\"#dc2626\" font-size=\"9.5\" font-weight=\"bold\" x=\"31\" y=\"57\">g</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Persamaan garis singgung kedua <em>g</em> yang ditarik dari titik <em>O</em>(0, 0) dan menyentuh lingkaran <em>L</em> di titik <em>R</em> adalah...</p>", "options": ["A. 7<em>x</em> + 24<em>y</em> = 0", "B. 24<em>x</em> + 7<em>y</em> = 0", "C. 12<em>x</em> + 5<em>y</em> = 0", "D. 24<em>x</em> − 7<em>y</em> = 0", "E. 3<em>x</em> + 4<em>y</em> = 0"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (24 x + 7 y = 0)", "explanation": "Gradien <em>OP</em> adalah tan(α) = 4/3. Garis singgung pertama adalah sumbu-<em>x</em>, sehingga sudut garis singgung kedua <em>g</em> terhadap sumbu-<em>x</em> positif adalah 2α. Gradien <em>g</em> = tan(2α) = 2(4/3) / (1 − 16/9) = (8/3) / (−7/9) = −24/7. Persamaan garis melalui <em>O</em>(0, 0): <em>y</em> = −(24/7)<em>x</em> ⇔ <strong>24<em>x</em> + 7<em>y</em> = 0</strong>.", "trap": ""}, {"num": 11, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–11)</div>\n<p>Pada bidang Kartesius digambarkan lingkaran <em>L</em> yang berpusat di <em>P</em>(3, 4) dan menyinggung sumbu-<em>x</em> di titik <em>Q</em>(3, 0). Dari titik asal <em>O</em>(0, 0), ditarik dua garis singgung menuju lingkaran <em>L</em> (yaitu sumbu-<em>x</em> di titik <em>Q</em> dan garis singgung kedua <em>g</em> di titik <em>R</em>), seperti pada ilustrasi berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 240 150\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Axes: O at (55, 128), scale: 14px/unit -->\n<line stroke=\"#64748b\" stroke-width=\"1.4\" x1=\"15\" x2=\"220\" y1=\"128\" y2=\"128\"></line>\n<line stroke=\"#64748b\" stroke-width=\"1.4\" x1=\"55\" x2=\"55\" y1=\"10\" y2=\"142\"></line>\n<!-- Circle L: center P(3,4) -> (97, 72), radius r=4 -> 56px -->\n<circle cx=\"97\" cy=\"72\" fill=\"#dbeafe\" fill-opacity=\"0.55\" r=\"56\" stroke=\"#1e40af\" stroke-width=\"2\"></circle>\n<!-- Line OP -->\n<line stroke=\"#2563eb\" stroke-dasharray=\"4,2\" stroke-width=\"1.4\" x1=\"55\" x2=\"132\" y1=\"128\" y2=\"25\"></line>\n<!-- Tangent g: 24x + 7y = 0 -> slope -24/7. At x=-1 -> y=3.43 -> (41, 80); at x=0.5 -> y=-1.7 -> (62, 145) -->\n<line stroke=\"#dc2626\" stroke-width=\"1.8\" x1=\"36\" x2=\"63\" y1=\"63\" y2=\"145\"></line>\n<!-- Radius PQ and PR -->\n<line stroke=\"#1e3a8a\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"97\" x2=\"97\" y1=\"72\" y2=\"128\"></line>\n<line stroke=\"#1e3a8a\" stroke-dasharray=\"3,2\" stroke-width=\"1.3\" x1=\"97\" x2=\"43.2\" y1=\"72\" y2=\"87.7\"></line>\n<!-- Points -->\n<circle cx=\"55\" cy=\"128\" fill=\"#0f172a\" r=\"3\"></circle><text font-size=\"9.5\" font-weight=\"bold\" x=\"42\" y=\"140\">O</text>\n<circle cx=\"97\" cy=\"72\" fill=\"#1e40af\" r=\"3\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"102\" y=\"70\">P(3,4)</text>\n<circle cx=\"97\" cy=\"128\" fill=\"#1e40af\" r=\"3\"></circle><text font-size=\"9.5\" font-weight=\"bold\" x=\"93\" y=\"141\">Q(3,0)</text>\n<circle cx=\"43.2\" cy=\"87.7\" fill=\"#dc2626\" r=\"3\"></circle><text fill=\"#dc2626\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"88\">R</text>\n<text fill=\"#dc2626\" font-size=\"9.5\" font-weight=\"bold\" x=\"31\" y=\"57\">g</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Luas bangun segi empat <em>OQPR</em> yang dibentuk oleh titik asal <em>O</em>, pusat lingkaran <em>P</em>, serta kedua titik singgung <em>Q</em> dan <em>R</em> adalah... satuan luas.</p>", "options": ["A. 6", "B. 10", "C. 12", "D. 15", "E. 24"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (12)", "explanation": "Segitiga siku-siku <em>OQP</em> memiliki alas <em>OQ</em> = 3 dan tinggi <em>PQ</em> = 4 (luas = 1/2 × 3 × 4 = 6). Karena <em>OQPR</em> terdiri atas dua segitiga siku-siku kongruen (<em>OQP</em> dan <em>ORP</em>), luas total = 2 × 6 = <strong>12</strong> satuan luas.", "trap": ""}, {"num": 12, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Diketahui nilai <em>x</em> memenuhi persamaan <sup>2</sup>log(<em>x</em> − 1) + <sup>2</sup>log(<em>x</em> + 1) = 3. Tentukan hubungan antara <em>P</em> dan <em>Q</em>.</p>\n<table class=\"pq-table\">\n<tr><th><em>P</em></th><th><em>Q</em></th></tr>\n<tr><td><em>x</em><sup>2</sup> − 2<em>x</em></td><td>5 − <em>x</em></td></tr>\n</table>", "options": ["A. <em>P</em> = <em>Q</em>", "B. <em>P</em> &lt; <em>Q</em>", "C. 2<em>P</em> = 3<em>Q</em>", "D. 3<em>P</em> = 2<em>Q</em>", "E. Informasi tidak cukup"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (2 P = 3 Q )", "explanation": "<sup>2</sup>log((<em>x</em> − 1)(<em>x</em> + 1)) = 3 → <em>x</em><sup>2</sup> − 1 = 8 → <em>x</em> = 3 (syarat numerus <em>x</em> &gt; 1, sehingga <em>x</em> = −3 gugur). Maka <em>P</em> = 9 − 6 = 3 dan <em>Q</em> = 5 − 3 = 2, sehingga <strong>2<em>P</em> = 3<em>Q</em></strong>.", "trap": ""}, {"num": 13, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Lima bilangan bulat positif terurut dari terkecil ke terbesar adalah 2, <em>a</em>, 7, <em>b</em>, 14. Jika rata-rata kelima bilangan tersebut adalah 8, tentukan hubungan antara <em>P</em> dan <em>Q</em>.</p>\n<table class=\"pq-table\">\n<tr><th><em>P</em></th><th><em>Q</em></th></tr>\n<tr><td>Nilai maksimum yang mungkin untuk <em>b</em></td><td>13</td></tr>\n</table>", "options": ["A. <em>P</em> &gt; <em>Q</em>", "B. <em>P</em> &lt; <em>Q</em>", "C. <em>P</em> = <em>Q</em>", "D. <em>P</em> + <em>Q</em> = 25", "E. Informasi tidak cukup"], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A ( P > Q )", "explanation": "Jumlah 5 bilangan = 5 × 8 = 40 → 2 + <em>a</em> + 7 + <em>b</em> + 14 = 40 → <em>a</em> + <em>b</em> = 17. Agar <em>b</em> maksimum dan tetap terurut (2 ≤ <em>a</em> ≤ 7 ≤ <em>b</em> ≤ 14), pilih <em>a</em> = 3 dan <em>b</em> = 14. Jadi <em>P</em> = 14 &gt; <em>Q</em> = 13.", "trap": ""}, {"num": 14, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Dari 6 mahasiswa dan 4 mahasiswi akan dipilih delegasi beranggotakan 4 orang. Banyak cara membentuk delegasi tersebut jika disyaratkan <strong>minimal terdapat 2 mahasiswi</strong> adalah...</p>", "options": ["A. 90 cara", "B. 105 cara", "C. 114 cara", "D. 115 cara", "E. 120 cara"], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D (115 cara)", "explanation": "Minimal 2 mahasiswi: (2 putri, 2 putra) = C(4,2)×C(6,2) = 6×15 = 90; (3 putri, 1 putra) = C(4,3)×C(6,1) = 4×6 = 24; (4 putri, 0 putra) = C(4,4) = 1. Total = 90 + 24 + 1 = <strong>115 cara</strong>.", "trap": ""}, {"num": 15, "level": "C5", "points": 5, "type": "isian", "stimulus": null, "stem": "<p class=\"q-stem\">Dalam sebuah kelas berisi 40 peserta didik, 25 orang menyukai Bahasa Inggris, 20 orang menyukai Matematika, dan 5 orang tidak menyukai keduanya. Jika dipilih 1 orang secara acak dari kelompok yang <strong>menyukai Bahasa Inggris</strong>, peluang ia juga menyukai Matematika adalah... (tuliskan dalam bentuk desimal).</p>", "options": [], "bsRows": [], "answer": ["0,4", "0.4", "2/5", "40%"], "ansLabel": "Kunci: 0,4", "explanation": "Banyak peserta suka minimal satu = 40 − 5 = 35. Yang suka keduanya = 25 + 20 − 35 = 10 orang. Ruang sampel bersyarat adalah yang menyukai Bahasa Inggris (25 orang), sehingga peluang = 10/25 = <strong>0,4</strong>.", "trap": "<strong>Jebakan:</strong> Membagi 10 dengan total kelas 40 (menghasilkan 0,25), lupa syarat \"dari kelompok yang menyukai Bahasa Inggris\"."}, {"num": 16, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Banyaknya bilangan bulat <em>x</em> yang memenuhi pertidaksamaan |<em>x</em> − 2|<sup>2</sup> − 5|<em>x</em> − 2| + 6 ≤ 0 adalah...</p>", "options": ["A. 2", "B. 3", "C. 4", "D. 5", "E. 6"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (4)", "explanation": "Misalkan <em>u</em> = |<em>x</em> − 2| ≥ 0. Pertidaksamaan menjadi <em>u</em><sup>2</sup> − 5<em>u</em> + 6 ≤ 0 ⇔ 2 ≤ |<em>x</em> − 2| ≤ 3. Kasus 1: 2 ≤ <em>x</em> − 2 ≤ 3 → 4 ≤ <em>x</em> ≤ 5 (bulat: 4, 5). Kasus 2: −3 ≤ <em>x</em> − 2 ≤ −2 → −1 ≤ <em>x</em> ≤ 0 (bulat: −1, 0). Total ada <strong>4</strong> bilangan bulat.", "trap": ""}, {"num": 17, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Perhatikan gambar dua garis sejajar yang dipotong membentuk segitiga dengan sudut-sudut seperti tertera. Manakah pernyataan berikut yang bernilai <strong>benar</strong>?</p>\n<div class=\"svg-wrap\">\n<svg height=\"82\" viewbox=\"0 0 240 82\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<line stroke=\"#1e40af\" stroke-width=\"1.6\" x1=\"15\" x2=\"225\" y1=\"16\" y2=\"16\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.6\" x1=\"15\" x2=\"225\" y1=\"68\" y2=\"68\"></line>\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.6\" points=\"110,16 65,68 175,68\" stroke=\"#1d4ed8\" stroke-width=\"1.7\"></polygon>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" font-weight=\"bold\" x=\"104\" y=\"34\">2x+10°</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" font-weight=\"bold\" x=\"76\" y=\"64\">3x−20°</text>\n<text fill=\"#dc2626\" font-size=\"8.5\" font-weight=\"bold\" x=\"172\" y=\"62\">120° (luar)</text>\n</svg>\n</div>\n<div class=\"stmt-box\">\n      (1) Nilai <em>x</em> = 26°     (2) Besar sudut ketiga segitiga adalah 60°<br/>\n      (3) Segitiga tersebut merupakan segitiga lancip     (4) Sudut terbesarnya adalah 64°\n    </div>", "options": ["A. (1), (2), dan (3)", "B. (1) dan (3)", "C. (2) dan (4)", "D. Hanya (4)", "E. Semua benar"], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A ((1), (2), dan (3))", "explanation": "Sudut luar 120° = jumlah dua sudut dalam berseberangan: (2<em>x</em> + 10) + (3<em>x</em> − 20) = 120 → 5<em>x</em> = 130 → <em>x</em> = 26° (1 Benar). Sudut-sudut segitiga: 2(26)+10 = 62°, 3(26)−20 = 58°, dan pelurus 120° = 60° (2 Benar). Semua sudut &lt; 90° (3 Benar). Sudut terbesar 62°, bukan 64° (4 Salah).", "trap": ""}, {"num": 18, "level": "C4", "points": 4, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Daerah yang diarsir pada grafik dibatasi oleh 2<em>x</em> + <em>y</em> ≤ 12, <em>x</em> + 2<em>y</em> ≤ 12, <em>x</em> ≥ 0, dan <em>y</em> ≥ 0. Nilai maksimum dari fungsi objektif <em>f</em>(<em>x</em>, <em>y</em>) = 5<em>x</em> + 4<em>y</em> pada daerah arsiran adalah...</p>\n<div class=\"svg-wrap\">\n<svg height=\"105\" viewbox=\"0 0 205 105\" width=\"205\" xmlns=\"http://www.w3.org/2000/svg\">\n<line stroke=\"#64748b\" stroke-width=\"1.3\" x1=\"25\" x2=\"185\" y1=\"88\" y2=\"88\"></line>\n<line stroke=\"#64748b\" stroke-width=\"1.3\" x1=\"25\" x2=\"25\" y1=\"10\" y2=\"95\"></line>\n<!-- Origin (25,88), scale 10px/unit: (6,0)->(85,88), (4,4)->(65,48), (0,6)->(25,28), (12,0)->(145,88), (0,12)->(25,-32 clipped) -->\n<polygon fill=\"#bfdbfe\" fill-opacity=\"0.75\" points=\"25,88 85,88 65,48 25,28\" stroke=\"#1e40af\" stroke-width=\"1.6\"></polygon>\n<line stroke=\"#2563eb\" stroke-width=\"1.3\" x1=\"25\" x2=\"145\" y1=\"28\" y2=\"88\"></line>\n<line stroke=\"#1d4ed8\" stroke-width=\"1.3\" x1=\"50\" x2=\"85\" y1=\"18\" y2=\"88\"></line>\n<text font-size=\"8.5\" x=\"82\" y=\"99\">6</text>\n<text font-size=\"8.5\" x=\"142\" y=\"99\">12</text>\n<text font-size=\"8.5\" x=\"14\" y=\"31\">6</text>\n<text fill=\"#dc2626\" font-size=\"8.5\" font-weight=\"bold\" x=\"69\" y=\"47\">(4,4)</text>\n</svg>\n</div>", "options": ["A. 24", "B. 30", "C. 34", "D. 36", "E. 40"], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D (36)", "explanation": "Titik pojok daerah arsiran: (0,0) → 0; (6,0) → 5(6)+0 = 30; (0,6) → 0+4(6) = 24; dan titik potong (4,4) → 5(4)+4(4) = <strong>36</strong> (maksimum).", "trap": ""}, {"num": 19, "level": "C5", "points": 5, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Apakah persamaan kuadrat <em>x</em><sup>2</sup> − <em>kx</em> + (<em>k</em> + 3) = 0 memiliki dua akar real yang berbeda dan keduanya bernilai positif?</p>\n<div class=\"stmt-box\">\n      (1) <em>k</em> &gt; 6<br/>\n      (2) Hasil kali kedua akarnya lebih besar dari 9.\n    </div>", "options": ["A. Pernyataan (1) SAJA cukup, tetapi (2) SAJA tidak cukup.", "B. Pernyataan (2) SAJA cukup, tetapi (1) SAJA tidak cukup.", "C. DUA pernyataan BERSAMA-SAMA cukup, tetapi SATU saja tidak cukup.", "D. Pernyataan (1) SAJA cukup atau pernyataan (2) SAJA cukup.", "E. Pernyataan (1) dan (2) tidak cukup."], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D", "explanation": "Syarat dua akar real berbeda &amp; positif: <em>D</em> &gt; 0, jumlah akar &gt; 0, hasil kali akar &gt; 0. Dari (1) <em>k</em> &gt; 6: <em>D</em> = <em>k</em><sup>2</sup> − 4(<em>k</em> + 3) = (<em>k</em> − 6)(<em>k</em> + 2) &gt; 0, <em>x</em><sub>1</sub>+<em>x</em><sub>2</sub> = <em>k</em> &gt; 6 &gt; 0, dan <em>x</em><sub>1</sub><em>x</em><sub>2</sub> = <em>k</em> + 3 &gt; 9 &gt; 0 (Cukup). Dari (2) <em>k</em> + 3 &gt; 9 → <em>k</em> &gt; 6 (ekuivalen dengan (1), Cukup). Maka masing-masing pernyataan saja cukup.", "trap": ""}, {"num": 20, "level": "C6", "points": 6, "type": "mcq", "stimulus": null, "stem": "<p class=\"q-stem\">Pada sebuah lingkaran berpusat di <em>O</em>, dua tali busur <em>AB</em> dan <em>CD</em> berpotongan tegak lurus di titik <em>E</em> di dalam lingkaran (seperti sketsa). Berapakah panjang jari-jari lingkaran tersebut?</p>\n<div class=\"svg-wrap\">\n<svg height=\"90\" viewbox=\"0 0 130 90\" width=\"130\" xmlns=\"http://www.w3.org/2000/svg\">\n<circle cx=\"65\" cy=\"45\" fill=\"#eff6ff\" r=\"38\" stroke=\"#1e40af\" stroke-width=\"1.8\"></circle>\n<line stroke=\"#2563eb\" stroke-width=\"1.5\" x1=\"30\" x2=\"100\" y1=\"32\" y2=\"32\"></line>\n<line stroke=\"#2563eb\" stroke-width=\"1.5\" x1=\"50\" x2=\"50\" y1=\"10\" y2=\"80\"></line>\n<polyline fill=\"none\" points=\"50,26 56,26 56,32\" stroke=\"#dc2626\" stroke-width=\"1.1\"></polyline>\n<text font-size=\"8.5\" font-weight=\"bold\" x=\"19\" y=\"34\">A</text>\n<text font-size=\"8.5\" font-weight=\"bold\" x=\"103\" y=\"34\">B</text>\n<text font-size=\"8.5\" font-weight=\"bold\" x=\"47\" y=\"8\">C</text>\n<text font-size=\"8.5\" font-weight=\"bold\" x=\"47\" y=\"88\">D</text>\n<text fill=\"#dc2626\" font-size=\"8.5\" font-weight=\"bold\" x=\"53\" y=\"42\">E</text>\n</svg>\n</div>\n<div class=\"stmt-box\">\n      (1) <em>AE</em> = 4 cm dan <em>EB</em> = 9 cm.      (2) <em>CE</em> = 3 cm dan <em>ED</em> = 12 cm.\n    </div>", "options": ["A. Pernyataan (1) SAJA cukup, tetapi (2) SAJA tidak cukup.", "B. Pernyataan (2) SAJA cukup, tetapi (1) SAJA tidak cukup.", "C. DUA pernyataan BERSAMA-SAMA cukup, tetapi SATU saja tidak cukup.", "D. Pernyataan (1) SAJA cukup atau pernyataan (2) SAJA cukup.", "E. Pernyataan (1) dan (2) tidak cukup."], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C", "explanation": "Untuk dua tali busur yang berpotongan tegak lurus di dalam lingkaran, berlaku rumus 4<em>R</em><sup>2</sup> = <em>AE</em><sup>2</sup> + <em>EB</em><sup>2</sup> + <em>CE</em><sup>2</sup> + <em>ED</em><sup>2</sup>. Masing-masing pernyataan (1) atau (2) saja tidak cukup karena hanya memberi satu tali busur. Bersama-sama: 4<em>R</em><sup>2</sup> = 4<sup>2</sup> + 9<sup>2</sup> + 3<sup>2</sup> + 12<sup>2</sup> = 250 → <em>R</em> = (5√10)/2 cm (Cukup).", "trap": ""}]}, "PM": {"code": "PM", "name": "Penalaran Matematika (PM)", "timeSec": 2550, "desc": "20 Soal • 42,5 Menit", "totalPoints": 88, "questions": [{"num": 1, "level": "C3", "points": 3, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah perusahaan rintisan menyewa layanan <em>cloud server</em> korporat. Setiap kuartal (3 bulan), perusahaan membayar biaya dasar sesuai tabel di bawah. Selain itu, jika pemakaian <em>bandwidth</em> bulanan melebihi kuota 500 GB, perusahaan dikenakan biaya tambahan sebesar Rp4.000 per GB kelebihan setiap bulannya.</p>\n<table class=\"data-table\">\n<tr><th>Periode Kuartal (2026)</th><th>Tagihan Dasar</th></tr>\n<tr><td class=\"left\">Kuartal I (Jan–Mar)</td><td>Rp11.000.000</td></tr>\n<tr><td class=\"left\">Kuartal II (Apr–Jun)</td><td>Rp16.000.000</td></tr>\n<tr><td class=\"left\">Kuartal III (Jul–Sep)</td><td>Rp13.000.000</td></tr>\n<tr><td class=\"left\">Kuartal IV (Okt–Des)</td><td>Rp20.000.000</td></tr>\n</table>", "stem": "<p class=\"q-stem\">Jika <em>C</em>(<em>x</em>) menyatakan fungsi total biaya sewa <em>server</em> selama tahun 2026 dengan pemakaian <em>bandwidth</em> bulanan konstan sebesar <em>x</em> GB (<em>x</em> &gt; 500), maka rumus <em>C</em>(<em>x</em>) adalah...</p>", "options": ["A. 48.000<em>x</em> + 36.000.000", "B. 48.000<em>x</em> + 60.000.000", "C. 48.000<em>x</em> − 24.000.000", "D. 16.000<em>x</em> + 52.000.000", "E. 48.000<em>x</em> + 84.000.000"], "bsRows": [], "answer": "A", "ansLabel": "Kunci: A", "explanation": "Total tagihan dasar 2026 = 11 + 16 + 13 + 20 = Rp60.000.000. Kelebihan <em>bandwidth</em> per bulan = (<em>x</em> − 500) GB. Selama 12 bulan: 12 × 4.000(<em>x</em> − 500) = 48.000<em>x</em> − 24.000.000. Jadi <em>C</em>(<em>x</em>) = 48.000<em>x</em> + (60.000.000 − 24.000.000) = <strong>48.000<em>x</em> + 36.000.000</strong>.", "trap": ""}, {"num": 2, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah perusahaan rintisan menyewa layanan <em>cloud server</em> korporat. Setiap kuartal (3 bulan), perusahaan membayar biaya dasar sesuai tabel di bawah. Selain itu, jika pemakaian <em>bandwidth</em> bulanan melebihi kuota 500 GB, perusahaan dikenakan biaya tambahan sebesar Rp4.000 per GB kelebihan setiap bulannya.</p>\n<table class=\"data-table\">\n<tr><th>Periode Kuartal (2026)</th><th>Tagihan Dasar</th></tr>\n<tr><td class=\"left\">Kuartal I (Jan–Mar)</td><td>Rp11.000.000</td></tr>\n<tr><td class=\"left\">Kuartal II (Apr–Jun)</td><td>Rp16.000.000</td></tr>\n<tr><td class=\"left\">Kuartal III (Jul–Sep)</td><td>Rp13.000.000</td></tr>\n<tr><td class=\"left\">Kuartal IV (Okt–Des)</td><td>Rp20.000.000</td></tr>\n</table>", "stem": "<p class=\"q-stem\">Penyedia layanan menambahkan kebijakan <em>cashback</em>: setiap kuartal yang memiliki tagihan dasar lebih dari Rp15.000.000 mendapatkan potongan langsung sebesar 2% dari tagihan dasar kuartal tersebut. Fungsi biaya bersih <em>B</em>(<em>x</em>) setelah kebijakan ini adalah...</p>", "options": ["A. 48.000<em>x</em> + 34.800.000", "B. 48.000<em>x</em> + 35.280.000", "C. 48.000<em>x</em> + 35.680.000", "D. 48.000<em>x</em> + 59.280.000", "E. 48.000<em>x</em> + 35.020.000"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B", "explanation": "Kuartal dengan tagihan dasar &gt; Rp15.000.000 adalah Kuartal II (Rp16 jt) dan Kuartal IV (Rp20 jt), total Rp36.000.000. Potongan <em>cashback</em> = 2% × 36.000.000 = Rp720.000. Maka <em>B</em>(<em>x</em>) = 48.000<em>x</em> + 36.000.000 − 720.000 = <strong>48.000<em>x</em> + 35.280.000</strong>.", "trap": ""}, {"num": 3, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah perusahaan rintisan menyewa layanan <em>cloud server</em> korporat. Setiap kuartal (3 bulan), perusahaan membayar biaya dasar sesuai tabel di bawah. Selain itu, jika pemakaian <em>bandwidth</em> bulanan melebihi kuota 500 GB, perusahaan dikenakan biaya tambahan sebesar Rp4.000 per GB kelebihan setiap bulannya.</p>\n<table class=\"data-table\">\n<tr><th>Periode Kuartal (2026)</th><th>Tagihan Dasar</th></tr>\n<tr><td class=\"left\">Kuartal I (Jan–Mar)</td><td>Rp11.000.000</td></tr>\n<tr><td class=\"left\">Kuartal II (Apr–Jun)</td><td>Rp16.000.000</td></tr>\n<tr><td class=\"left\">Kuartal III (Jul–Sep)</td><td>Rp13.000.000</td></tr>\n<tr><td class=\"left\">Kuartal IV (Okt–Des)</td><td>Rp20.000.000</td></tr>\n</table>", "stem": "<p class=\"q-stem\">Pada tahun 2027, seluruh tagihan dasar kuartalan naik 15%, sedangkan syarat dan persentase <em>cashback</em> tetap sama. Jika perusahaan memakai <em>bandwidth</em> konstan <em>x</em> = 600 GB per bulan sejak awal 2026 hingga akhir 2027, total biaya bersih selama 2 tahun tersebut adalah...</p>", "options": ["A. Rp136.753.000", "B. Rp137.052.000", "C. Rp137.351.000", "D. Rp137.880.000", "E. Rp138.152.000"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (Rp137.052.000)", "explanation": "Tahun 2026: <em>B</em>(600) = 48.000(600) + 35.280.000 = Rp64.080.000. Tahun 2027 (naik 15%): Q1 = 12,65 jt; Q2 = 18,4 jt (&gt;15 jt); Q3 = 14,95 jt (&lt;15 jt, tidak dapat cashback!); Q4 = 23 jt (&gt;15 jt). Total dasar 2027 = 69 jt; <em>cashback</em> = 2% × (18,4 + 23) jt = Rp828.000; kelebihan <em>bandwidth</em> = 12 × 4.000 × 100 = Rp4.800.000. Biaya 2027 = 69.000.000 − 828.000 + 4.800.000 = Rp72.972.000. Total 2 tahun = 64.080.000 + 72.972.000 = <strong>Rp137.052.000</strong>.", "trap": "<strong>Jebakan:</strong> Mengira Kuartal III tahun 2027 mendapat <em>cashback</em>, padahal 13 jt × 1,15 = Rp14,95 jt (masih di bawah Rp15 jt)."}, {"num": 4, "level": "C5", "points": 5, "type": "isian", "stimulus": "<div class=\"teks-title\">TEKS 1 (Untuk Soal Nomor 1–4)</div>\n<p>Sebuah perusahaan rintisan menyewa layanan <em>cloud server</em> korporat. Setiap kuartal (3 bulan), perusahaan membayar biaya dasar sesuai tabel di bawah. Selain itu, jika pemakaian <em>bandwidth</em> bulanan melebihi kuota 500 GB, perusahaan dikenakan biaya tambahan sebesar Rp4.000 per GB kelebihan setiap bulannya.</p>\n<table class=\"data-table\">\n<tr><th>Periode Kuartal (2026)</th><th>Tagihan Dasar</th></tr>\n<tr><td class=\"left\">Kuartal I (Jan–Mar)</td><td>Rp11.000.000</td></tr>\n<tr><td class=\"left\">Kuartal II (Apr–Jun)</td><td>Rp16.000.000</td></tr>\n<tr><td class=\"left\">Kuartal III (Jul–Sep)</td><td>Rp13.000.000</td></tr>\n<tr><td class=\"left\">Kuartal IV (Okt–Des)</td><td>Rp20.000.000</td></tr>\n</table>", "stem": "<p class=\"q-stem\">Pada 2026 tersedia paket <em>Enterprise</em> dengan biaya dasar tetap Rp14.500.000 per kuartal (tanpa <em>cashback</em>), kuota gratis 550 GB/bulan, serta tarif kelebihan Rp3.000/GB. Jika pemakaian tetap 600 GB/bulan sepanjang 2026, berapa rupiah <strong>selisih penghematan</strong> paket <em>Enterprise</em> dibanding biaya bersih <em>B</em>(600) pada Soal 2?</p>", "options": [], "bsRows": [], "answer": ["4280000", "4.280.000", "rp4280000", "rp 4280000", "rp4.280.000", "rp 4.280.000"], "ansLabel": "Kunci: Rp4.280.000", "explanation": "Biaya dasar <em>Enterprise</em> 1 tahun = 4 × 14.500.000 = Rp58.000.000. Kelebihan kuota (600 − 550) = 50 GB/bln × 12 × Rp3.000 = Rp1.800.000. Total <em>Enterprise</em> = Rp59.800.000. Selisih penghematan dibanding <em>B</em>(600) = 64.080.000 − 59.800.000 = <strong>Rp4.280.000</strong>.", "trap": ""}, {"num": 5, "level": "C3", "points": 3, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah pabrik perakitan baterai kendaraan listrik memproduksi 2.000 sel baterai per hari dan menyaringnya melalui dua tahap inspeksi otomatis sesuai diagram alir berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"106\" viewbox=\"0 0 450 106\" width=\"450\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect fill=\"#1e40af\" height=\"36\" rx=\"5\" width=\"76\" x=\"6\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"44\">2.000 Sel</text>\n<text fill=\"#dbeafe\" font-size=\"7.5\" text-anchor=\"middle\" x=\"44\" y=\"55\">Uji Tegangan</text>\n<line stroke=\"#1e40af\" stroke-width=\"1.5\" x1=\"82\" x2=\"108\" y1=\"46\" y2=\"46\"></line>\n<polygon fill=\"#1e40af\" points=\"108,43 114,46 108,49\"></polygon>\n<!-- Branch Scrap -->\n<line stroke=\"#dc2626\" stroke-width=\"1.3\" x1=\"44\" x2=\"44\" y1=\"64\" y2=\"82\"></line>\n<rect fill=\"#fee2e2\" height=\"20\" rx=\"4\" stroke=\"#dc2626\" width=\"72\" x=\"8\" y=\"82\"></rect>\n<text fill=\"#991b1b\" font-size=\"7.5\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"95\">10% Scrap (&lt;3,4V)</text>\n<!-- Rebalancing box -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"20\">Re-balancing (20%)</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"31\">75% pulih, 25% scrap</text>\n<!-- Direct pass -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"50\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"62\">Lolos Langsung</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"73\">(70% Tegangan ≥3,6V)</text>\n<!-- Merge to Uji Kapasitas -->\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"22\" y2=\"45\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"64\" y2=\"47\"></line>\n<rect fill=\"#2563eb\" height=\"36\" rx=\"5\" width=\"84\" x=\"236\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"278\" y=\"44\">Uji Kapasitas</text>\n<text fill=\"#dbeafe\" font-size=\"7.4\" text-anchor=\"middle\" x=\"278\" y=\"55\">Grade S / A / B</text>\n<!-- Output grades -->\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"20\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"46\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"72\"></line>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"22\">Grade S (40%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"35\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"49\">Grade A (45%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"62\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"76\">Grade B (Sisa)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Berdasarkan diagram alir di atas, persentase total sel baterai yang berhasil masuk ke tahap Uji Kapasitas terhadap produksi awal adalah...</p>", "options": ["A. 75%", "B. 80%", "C. 85%", "D. 88%", "E. 90%"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (85%)", "explanation": "Lolos langsung = 70%. Dari 20% yang masuk <em>Re-balancing</em>, 75% pulih → 75% × 20% = 15%. Total masuk Uji Kapasitas = 70% + 15% = <strong>85%</strong> (1.700 sel).", "trap": ""}, {"num": 6, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah pabrik perakitan baterai kendaraan listrik memproduksi 2.000 sel baterai per hari dan menyaringnya melalui dua tahap inspeksi otomatis sesuai diagram alir berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"106\" viewbox=\"0 0 450 106\" width=\"450\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect fill=\"#1e40af\" height=\"36\" rx=\"5\" width=\"76\" x=\"6\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"44\">2.000 Sel</text>\n<text fill=\"#dbeafe\" font-size=\"7.5\" text-anchor=\"middle\" x=\"44\" y=\"55\">Uji Tegangan</text>\n<line stroke=\"#1e40af\" stroke-width=\"1.5\" x1=\"82\" x2=\"108\" y1=\"46\" y2=\"46\"></line>\n<polygon fill=\"#1e40af\" points=\"108,43 114,46 108,49\"></polygon>\n<!-- Branch Scrap -->\n<line stroke=\"#dc2626\" stroke-width=\"1.3\" x1=\"44\" x2=\"44\" y1=\"64\" y2=\"82\"></line>\n<rect fill=\"#fee2e2\" height=\"20\" rx=\"4\" stroke=\"#dc2626\" width=\"72\" x=\"8\" y=\"82\"></rect>\n<text fill=\"#991b1b\" font-size=\"7.5\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"95\">10% Scrap (&lt;3,4V)</text>\n<!-- Rebalancing box -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"20\">Re-balancing (20%)</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"31\">75% pulih, 25% scrap</text>\n<!-- Direct pass -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"50\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"62\">Lolos Langsung</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"73\">(70% Tegangan ≥3,6V)</text>\n<!-- Merge to Uji Kapasitas -->\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"22\" y2=\"45\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"64\" y2=\"47\"></line>\n<rect fill=\"#2563eb\" height=\"36\" rx=\"5\" width=\"84\" x=\"236\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"278\" y=\"44\">Uji Kapasitas</text>\n<text fill=\"#dbeafe\" font-size=\"7.4\" text-anchor=\"middle\" x=\"278\" y=\"55\">Grade S / A / B</text>\n<!-- Output grades -->\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"20\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"46\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"72\"></line>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"22\">Grade S (40%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"35\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"49\">Grade A (45%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"62\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"76\">Grade B (Sisa)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Banyaknya sel baterai Grade A yang dihasilkan dalam satu hari produksi adalah... sel.</p>", "options": ["A. 680 sel", "B. 720 sel", "C. 765 sel", "D. 810 sel", "E. 900 sel"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (765 sel)", "explanation": "Sel lolos Uji Kapasitas = 85% × 2.000 = 1.700 sel. Jumlah Grade A = 45% × 1.700 = <strong>765 sel</strong> (dan Grade S = 40% × 1.700 = 680 sel).", "trap": ""}, {"num": 7, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah pabrik perakitan baterai kendaraan listrik memproduksi 2.000 sel baterai per hari dan menyaringnya melalui dua tahap inspeksi otomatis sesuai diagram alir berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"106\" viewbox=\"0 0 450 106\" width=\"450\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect fill=\"#1e40af\" height=\"36\" rx=\"5\" width=\"76\" x=\"6\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"44\">2.000 Sel</text>\n<text fill=\"#dbeafe\" font-size=\"7.5\" text-anchor=\"middle\" x=\"44\" y=\"55\">Uji Tegangan</text>\n<line stroke=\"#1e40af\" stroke-width=\"1.5\" x1=\"82\" x2=\"108\" y1=\"46\" y2=\"46\"></line>\n<polygon fill=\"#1e40af\" points=\"108,43 114,46 108,49\"></polygon>\n<!-- Branch Scrap -->\n<line stroke=\"#dc2626\" stroke-width=\"1.3\" x1=\"44\" x2=\"44\" y1=\"64\" y2=\"82\"></line>\n<rect fill=\"#fee2e2\" height=\"20\" rx=\"4\" stroke=\"#dc2626\" width=\"72\" x=\"8\" y=\"82\"></rect>\n<text fill=\"#991b1b\" font-size=\"7.5\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"95\">10% Scrap (&lt;3,4V)</text>\n<!-- Rebalancing box -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"20\">Re-balancing (20%)</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"31\">75% pulih, 25% scrap</text>\n<!-- Direct pass -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"50\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"62\">Lolos Langsung</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"73\">(70% Tegangan ≥3,6V)</text>\n<!-- Merge to Uji Kapasitas -->\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"22\" y2=\"45\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"64\" y2=\"47\"></line>\n<rect fill=\"#2563eb\" height=\"36\" rx=\"5\" width=\"84\" x=\"236\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"278\" y=\"44\">Uji Kapasitas</text>\n<text fill=\"#dbeafe\" font-size=\"7.4\" text-anchor=\"middle\" x=\"278\" y=\"55\">Grade S / A / B</text>\n<!-- Output grades -->\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"20\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"46\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"72\"></line>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"22\">Grade S (40%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"35\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"49\">Grade A (45%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"62\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"76\">Grade B (Sisa)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Harga jual pabrik adalah Rp180.000/sel untuk Grade S dan Rp120.000/sel untuk Grade A. Distributor X memesan tepat 1.000 sel baterai dengan syarat porsi Grade S maksimal 60% dari total pesanannya dan sisanya Grade A. Biaya maksimal yang harus dibayar Distributor X adalah...</p>", "options": ["A. Rp144.000.000", "B. Rp150.000.000", "C. Rp156.000.000", "D. Rp162.000.000", "E. Rp168.000.000"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (Rp156.000.000)", "explanation": "Agar biaya maksimal, ambil Grade S (lebih mahal) sebanyak mungkin hingga batas 60% × 1.000 = 600 sel (stok tersedia 680 sel, mencukupi) dan sisanya 400 sel Grade A (stok tersedia 765 sel). Total = (600 × 180.000) + (400 × 120.000) = 108 jt + 48 jt = <strong>Rp156.000.000</strong>.", "trap": ""}, {"num": 8, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 2 (Untuk Soal Nomor 5–8)</div>\n<p>Sebuah pabrik perakitan baterai kendaraan listrik memproduksi 2.000 sel baterai per hari dan menyaringnya melalui dua tahap inspeksi otomatis sesuai diagram alir berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"106\" viewbox=\"0 0 450 106\" width=\"450\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect fill=\"#1e40af\" height=\"36\" rx=\"5\" width=\"76\" x=\"6\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"44\">2.000 Sel</text>\n<text fill=\"#dbeafe\" font-size=\"7.5\" text-anchor=\"middle\" x=\"44\" y=\"55\">Uji Tegangan</text>\n<line stroke=\"#1e40af\" stroke-width=\"1.5\" x1=\"82\" x2=\"108\" y1=\"46\" y2=\"46\"></line>\n<polygon fill=\"#1e40af\" points=\"108,43 114,46 108,49\"></polygon>\n<!-- Branch Scrap -->\n<line stroke=\"#dc2626\" stroke-width=\"1.3\" x1=\"44\" x2=\"44\" y1=\"64\" y2=\"82\"></line>\n<rect fill=\"#fee2e2\" height=\"20\" rx=\"4\" stroke=\"#dc2626\" width=\"72\" x=\"8\" y=\"82\"></rect>\n<text fill=\"#991b1b\" font-size=\"7.5\" font-weight=\"bold\" text-anchor=\"middle\" x=\"44\" y=\"95\">10% Scrap (&lt;3,4V)</text>\n<!-- Rebalancing box -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"20\">Re-balancing (20%)</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"31\">75% pulih, 25% scrap</text>\n<!-- Direct pass -->\n<rect fill=\"#dbeafe\" height=\"28\" rx=\"5\" stroke=\"#2563eb\" width=\"96\" x=\"114\" y=\"50\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"162\" y=\"62\">Lolos Langsung</text>\n<text fill=\"#1e40af\" font-size=\"7.2\" text-anchor=\"middle\" x=\"162\" y=\"73\">(70% Tegangan ≥3,6V)</text>\n<!-- Merge to Uji Kapasitas -->\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"22\" y2=\"45\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.4\" x1=\"210\" x2=\"236\" y1=\"64\" y2=\"47\"></line>\n<rect fill=\"#2563eb\" height=\"36\" rx=\"5\" width=\"84\" x=\"236\" y=\"28\"></rect>\n<text fill=\"#fff\" font-size=\"8.2\" font-weight=\"bold\" text-anchor=\"middle\" x=\"278\" y=\"44\">Uji Kapasitas</text>\n<text fill=\"#dbeafe\" font-size=\"7.4\" text-anchor=\"middle\" x=\"278\" y=\"55\">Grade S / A / B</text>\n<!-- Output grades -->\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"20\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"46\"></line>\n<line stroke=\"#1e40af\" stroke-width=\"1.3\" x1=\"320\" x2=\"344\" y1=\"46\" y2=\"72\"></line>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"8\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"22\">Grade S (40%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"35\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"49\">Grade A (45%)</text>\n<rect fill=\"#eff6ff\" height=\"22\" rx=\"4\" stroke=\"#1d4ed8\" width=\"100\" x=\"344\" y=\"62\"></rect>\n<text fill=\"#1e3a8a\" font-size=\"7.8\" font-weight=\"bold\" text-anchor=\"middle\" x=\"394\" y=\"76\">Grade B (Sisa)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Kebijakan gudang menetapkan bahwa jika sisa stok Grade A harian setelah transaksi pertama kurang dari 400 sel, maka harga dasar Grade A naik 15% untuk pembeli berikutnya. Namun, pembeli yang mengambil minimal 200 sel mendapat diskon 10% dari harga baru. Jika Distributor Y membeli 200 sel Grade A setelah transaksi Distributor X (dengan porsi Grade S maksimal), total yang harus dibayar Distributor Y adalah...</p>", "options": ["A. Rp24.000.000", "B. Rp24.840.000", "C. Rp25.200.000", "D. Rp26.400.000", "E. Rp27.600.000"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (Rp24.840.000)", "explanation": "Sisa stok Grade A = 765 − 400 = 365 sel (&lt; 400 sel), sehingga harga Grade A naik 15%: 120.000 × 1,15 = Rp138.000/sel. Karena Distributor Y membeli 200 sel (≥ 200), ia mendapat diskon 10% dari harga baru: 138.000 × 0,90 = Rp124.200/sel. Total bayar = 200 × 124.200 = <strong>Rp24.840.000</strong>.", "trap": ""}, {"num": 9, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–12)</div>\n<p>Seorang teknisi merangkai panel surya persegi (1 m × 1 m) secara berjajar menggunakan <strong>batang rangka besi</strong> (garis biru) di setiap sisi panel dan <strong>tiang penyangga</strong> (titik merah) di setiap titik sudut pertemuan rangka, seperti ilustrasi untuk 1, 2, dan 3 panel berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"72\" viewbox=\"0 0 360 72\" width=\"360\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- 1 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"18\" y=\"14\"></rect>\n<circle cx=\"18\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"18\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"34\" y=\"64\">1 Panel (4 batang, 4 tiang)</text>\n<!-- 2 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"108\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"140\" y=\"14\"></rect>\n<circle cx=\"108\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"108\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"140\" y=\"64\">2 Panel (7 batang, 6 tiang)</text>\n<!-- 3 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"225\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"257\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"289\" y=\"14\"></rect>\n<circle cx=\"225\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"225\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"273\" y=\"64\">3 Panel (10 batang, 8 tiang)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jika teknisi memasang 25 panel surya secara berjajar dalam satu baris memanjang, banyak <strong>batang rangka besi</strong> yang dibutuhkan adalah...</p>", "options": ["A. 52 batang", "B. 74 batang", "C. 75 batang", "D. 76 batang", "E. 78 batang"], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D (76 batang)", "explanation": "Pola batang rangka untuk <em>n</em> panel berjajar: 4, 7, 10, ... yaitu <em>U<sub>n</sub></em> = 3<em>n</em> + 1. Untuk <em>n</em> = 25: 3(25) + 1 = <strong>76 batang</strong>.", "trap": "<strong>Jebakan:</strong> Tertukar dengan rumus jumlah tiang penyangga (2<em>n</em> + 2 = 52)."}, {"num": 10, "level": "C4", "points": 4, "type": "bs", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–12)</div>\n<p>Seorang teknisi merangkai panel surya persegi (1 m × 1 m) secara berjajar menggunakan <strong>batang rangka besi</strong> (garis biru) di setiap sisi panel dan <strong>tiang penyangga</strong> (titik merah) di setiap titik sudut pertemuan rangka, seperti ilustrasi untuk 1, 2, dan 3 panel berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"72\" viewbox=\"0 0 360 72\" width=\"360\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- 1 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"18\" y=\"14\"></rect>\n<circle cx=\"18\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"18\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"34\" y=\"64\">1 Panel (4 batang, 4 tiang)</text>\n<!-- 2 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"108\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"140\" y=\"14\"></rect>\n<circle cx=\"108\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"108\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"140\" y=\"64\">2 Panel (7 batang, 6 tiang)</text>\n<!-- 3 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"225\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"257\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"289\" y=\"14\"></rect>\n<circle cx=\"225\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"225\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"273\" y=\"64\">3 Panel (10 batang, 8 tiang)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut mengenai susunan satu baris berjajar.</p>", "options": [], "bsRows": ["Untuk 25 panel berjajar, dibutuhkan 52 tiang penyangga.", "Setiap penambahan 1 panel selalu menambah jumlah batang dan tiang sama banyak.", "Dengan 100 batang rangka besi, maksimal dapat dipasang 33 panel berjajar."], "answer": "B-S-B", "ansLabel": "Kunci: B – S – B", "explanation": "(1) <strong>Benar</strong>: tiang = 2(25) + 2 = 52. (2) <strong>Salah</strong>: setiap +1 panel menambah 3 batang, tetapi hanya +2 tiang. (3) <strong>Benar</strong>: 3<em>n</em> + 1 ≤ 100 → 3<em>n</em> ≤ 99 → <em>n</em><sub>maks</sub> = 33.", "trap": ""}, {"num": 11, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–12)</div>\n<p>Seorang teknisi merangkai panel surya persegi (1 m × 1 m) secara berjajar menggunakan <strong>batang rangka besi</strong> (garis biru) di setiap sisi panel dan <strong>tiang penyangga</strong> (titik merah) di setiap titik sudut pertemuan rangka, seperti ilustrasi untuk 1, 2, dan 3 panel berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"72\" viewbox=\"0 0 360 72\" width=\"360\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- 1 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"18\" y=\"14\"></rect>\n<circle cx=\"18\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"18\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"34\" y=\"64\">1 Panel (4 batang, 4 tiang)</text>\n<!-- 2 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"108\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"140\" y=\"14\"></rect>\n<circle cx=\"108\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"108\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"140\" y=\"64\">2 Panel (7 batang, 6 tiang)</text>\n<!-- 3 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"225\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"257\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"289\" y=\"14\"></rect>\n<circle cx=\"225\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"225\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"273\" y=\"64\">3 Panel (10 batang, 8 tiang)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jika 25 panel surya disusun rapat membentuk persegi besar 5×5 (bukan satu baris memanjang), selisih jumlah batang rangka besi antara susunan memanjang (Soal 9) dan susunan persegi 5×5 adalah...</p>", "options": ["A. 12 batang", "B. 14 batang", "C. 16 batang", "D. 18 batang", "E. 20 batang"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (16 batang)", "explanation": "Pada grid persegi 5×5, terdapat 6 garis horizontal (masing-masing 5 batang) dan 6 garis vertikal (masing-masing 5 batang), total = (6 × 5) + (6 × 5) = 60 batang. Selisih dengan susunan memanjang = 76 − 60 = <strong>16 batang</strong>.", "trap": ""}, {"num": 12, "level": "C6", "points": 6, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 3 (Untuk Soal Nomor 9–12)</div>\n<p>Seorang teknisi merangkai panel surya persegi (1 m × 1 m) secara berjajar menggunakan <strong>batang rangka besi</strong> (garis biru) di setiap sisi panel dan <strong>tiang penyangga</strong> (titik merah) di setiap titik sudut pertemuan rangka, seperti ilustrasi untuk 1, 2, dan 3 panel berikut.</p>\n<div class=\"svg-wrap\">\n<svg height=\"72\" viewbox=\"0 0 360 72\" width=\"360\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- 1 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"18\" y=\"14\"></rect>\n<circle cx=\"18\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"18\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"50\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"34\" y=\"64\">1 Panel (4 batang, 4 tiang)</text>\n<!-- 2 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"108\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"140\" y=\"14\"></rect>\n<circle cx=\"108\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"108\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"140\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"172\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"140\" y=\"64\">2 Panel (7 batang, 6 tiang)</text>\n<!-- 3 panel -->\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"225\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"257\" y=\"14\"></rect>\n<rect fill=\"#dbeafe\" height=\"32\" stroke=\"#1e40af\" stroke-width=\"2\" width=\"32\" x=\"289\" y=\"14\"></rect>\n<circle cx=\"225\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"14\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<circle cx=\"225\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"257\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"289\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle><circle cx=\"321\" cy=\"46\" fill=\"#dc2626\" r=\"3.2\"></circle>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"273\" y=\"64\">3 Panel (10 batang, 8 tiang)</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Panel disusun membentuk tangga bertingkat menempel: tingkat paling atas 1 panel, tingkat kedua 2 panel, tingkat ketiga 3 panel, dan seterusnya (sisi kiri rata vertikal sehingga setiap tingkat baru menempel pada sisi bawah tingkat sebelumnya). Total batang rangka besi untuk susunan 4 tingkat (10 panel) adalah...</p>", "options": ["A. 26 batang", "B. 28 batang", "C. 30 batang", "D. 32 batang", "E. 34 batang"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (28 batang)", "explanation": "Batang horizontal dari atas ke bawah: 1 + 2 + 3 + 4 + 4 = 14 batang. Batang vertikal di tiap tingkat (<em>k</em> + 1 batang untuk <em>k</em> panel): 2 + 3 + 4 + 5 = 14 batang. Total = 14 + 14 = <strong>28 batang</strong>.", "trap": ""}, {"num": 13, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 4 (Untuk Soal Nomor 13–16)</div>\n<p>Sebuah gudang logistik darurat berbentuk gabungan balok di bagian bawah dan atap prisma segitiga sama kaki di bagian atas seperti sketsa 3D berikut. Diketahui lebar depan gudang <em>AB</em> = 8 m, tinggi dinding tegak <em>AE</em> = 4 m, dan sudut kemiringan atap terhadap bidang datar (∠<em>PEG</em>, dengan <em>F</em> titik tengah <em>EG</em>) memenuhi tan(β) = 3/4.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 310 150\" width=\"310\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Back hidden lines -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"155\" y1=\"74\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"55\" x2=\"155\" y1=\"138\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"235\" y1=\"112\" y2=\"112\"></line>\n<!-- Roof back & right slope -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"135,100 235,74 195,46 95,72\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Right wall (balok) -->\n<polygon fill=\"#bfdbfe\" fill-opacity=\"0.8\" points=\"135,100 235,74 235,112 135,138\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Front wall + roof triangle -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 135,138 55,138\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 95,72\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<!-- Height helper PF -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.4\" x1=\"95\" x2=\"95\" y1=\"72\" y2=\"100\"></line>\n<polyline fill=\"none\" points=\"95,94 101,94 101,100\" stroke=\"#dc2626\" stroke-width=\"1.1\"></polyline>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"142\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"133\" y=\"148\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"238\" y=\"115\">C</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"102\">E</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"92\" y=\"111\">F</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"137\" y=\"104\">G</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"91\" y=\"66\">P</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"195\" y=\"42\">Q</text>\n<text fill=\"#1e40af\" font-size=\"9\" font-weight=\"bold\" x=\"64\" y=\"96\">β</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"188\" y=\"132\">BC (panjang)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"86\" y=\"148\">8 m</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"32\" y=\"122\">4 m</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Tinggi total puncak atap gudang (jarak titik <em>P</em> ke lantai dasar) adalah... meter.</p>", "options": ["A. 6 m", "B. 7 m", "C. 7,5 m", "D. 8 m", "E. 10 m"], "bsRows": [], "answer": "B", "ansLabel": "Kunci: B (7 m)", "explanation": "<em>F</em> titik tengah <em>EG</em> (<em>EG</em> = <em>AB</em> = 8 m), sehingga <em>EF</em> = 4 m. Dengan tan(β) = <em>PF</em> / <em>EF</em> = 3/4, maka tinggi atap <em>PF</em> = 3 m. Tinggi total gudang = <em>AE</em> + <em>PF</em> = 4 + 3 = <strong>7 m</strong>.", "trap": ""}, {"num": 14, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 4 (Untuk Soal Nomor 13–16)</div>\n<p>Sebuah gudang logistik darurat berbentuk gabungan balok di bagian bawah dan atap prisma segitiga sama kaki di bagian atas seperti sketsa 3D berikut. Diketahui lebar depan gudang <em>AB</em> = 8 m, tinggi dinding tegak <em>AE</em> = 4 m, dan sudut kemiringan atap terhadap bidang datar (∠<em>PEG</em>, dengan <em>F</em> titik tengah <em>EG</em>) memenuhi tan(β) = 3/4.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 310 150\" width=\"310\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Back hidden lines -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"155\" y1=\"74\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"55\" x2=\"155\" y1=\"138\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"235\" y1=\"112\" y2=\"112\"></line>\n<!-- Roof back & right slope -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"135,100 235,74 195,46 95,72\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Right wall (balok) -->\n<polygon fill=\"#bfdbfe\" fill-opacity=\"0.8\" points=\"135,100 235,74 235,112 135,138\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Front wall + roof triangle -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 135,138 55,138\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 95,72\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<!-- Height helper PF -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.4\" x1=\"95\" x2=\"95\" y1=\"72\" y2=\"100\"></line>\n<polyline fill=\"none\" points=\"95,94 101,94 101,100\" stroke=\"#dc2626\" stroke-width=\"1.1\"></polyline>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"142\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"133\" y=\"148\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"238\" y=\"115\">C</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"102\">E</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"92\" y=\"111\">F</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"137\" y=\"104\">G</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"91\" y=\"66\">P</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"195\" y=\"42\">Q</text>\n<text fill=\"#1e40af\" font-size=\"9\" font-weight=\"bold\" x=\"64\" y=\"96\">β</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"188\" y=\"132\">BC (panjang)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"86\" y=\"148\">8 m</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"32\" y=\"122\">4 m</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jika volume udara total di dalam gudang mencapai 660 m<sup>3</sup>, maka panjang gudang (panjang ruas <em>BC</em>) adalah... meter.</p>", "options": ["A. 12 m", "B. 14 m", "C. 15 m", "D. 16 m", "E. 18 m"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (15 m)", "explanation": "Luas penampang depan = luas persegi panjang + luas segitiga = (8 × 4) + (1/2 × 8 × 3) = 32 + 12 = 44 m<sup>2</sup>. Panjang gudang <em>BC</em> = Volume ÷ Luas penampang = 660 ÷ 44 = <strong>15 m</strong>.", "trap": ""}, {"num": 15, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 4 (Untuk Soal Nomor 13–16)</div>\n<p>Sebuah gudang logistik darurat berbentuk gabungan balok di bagian bawah dan atap prisma segitiga sama kaki di bagian atas seperti sketsa 3D berikut. Diketahui lebar depan gudang <em>AB</em> = 8 m, tinggi dinding tegak <em>AE</em> = 4 m, dan sudut kemiringan atap terhadap bidang datar (∠<em>PEG</em>, dengan <em>F</em> titik tengah <em>EG</em>) memenuhi tan(β) = 3/4.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 310 150\" width=\"310\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Back hidden lines -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"155\" y1=\"74\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"55\" x2=\"155\" y1=\"138\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"235\" y1=\"112\" y2=\"112\"></line>\n<!-- Roof back & right slope -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"135,100 235,74 195,46 95,72\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Right wall (balok) -->\n<polygon fill=\"#bfdbfe\" fill-opacity=\"0.8\" points=\"135,100 235,74 235,112 135,138\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Front wall + roof triangle -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 135,138 55,138\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 95,72\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<!-- Height helper PF -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.4\" x1=\"95\" x2=\"95\" y1=\"72\" y2=\"100\"></line>\n<polyline fill=\"none\" points=\"95,94 101,94 101,100\" stroke=\"#dc2626\" stroke-width=\"1.1\"></polyline>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"142\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"133\" y=\"148\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"238\" y=\"115\">C</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"102\">E</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"92\" y=\"111\">F</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"137\" y=\"104\">G</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"91\" y=\"66\">P</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"195\" y=\"42\">Q</text>\n<text fill=\"#1e40af\" font-size=\"9\" font-weight=\"bold\" x=\"64\" y=\"96\">β</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"188\" y=\"132\">BC (panjang)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"86\" y=\"148\">8 m</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"32\" y=\"122\">4 m</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Seluruh bagian balok bawah diisi kotak logistik hingga penuh, sedangkan bagian atap segitiga diisi tumpukan barang hingga ketinggian 1,5 m di atas bidang <em>EG</em>. Perbandingan volume ruang kosong yang tersisa di bagian puncak atap terhadap volume total gudang adalah...</p>", "options": ["A. 1 : 11", "B. 3 : 22", "C. 3 : 44", "D. 5 : 44", "E. 9 : 44"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (3 : 44)", "explanation": "Tinggi segitiga atap yang masih kosong = 3 − 1,5 = 1,5 m (yaitu 1/2 dari tinggi atap penuh). Secara kesebangunan, luas segitiga kosong = (1/2)<sup>2</sup> × 12 = 3 m<sup>2</sup>, sehingga volume kosong = 3 × 15 = 45 m<sup>3</sup>. Perbandingan terhadap volume total = 45 : 660 = <strong>3 : 44</strong>.", "trap": ""}, {"num": 16, "level": "C6", "points": 6, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 4 (Untuk Soal Nomor 13–16)</div>\n<p>Sebuah gudang logistik darurat berbentuk gabungan balok di bagian bawah dan atap prisma segitiga sama kaki di bagian atas seperti sketsa 3D berikut. Diketahui lebar depan gudang <em>AB</em> = 8 m, tinggi dinding tegak <em>AE</em> = 4 m, dan sudut kemiringan atap terhadap bidang datar (∠<em>PEG</em>, dengan <em>F</em> titik tengah <em>EG</em>) memenuhi tan(β) = 3/4.</p>\n<div class=\"svg-wrap\">\n<svg height=\"150\" viewbox=\"0 0 310 150\" width=\"310\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Back hidden lines -->\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"155\" y1=\"74\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"55\" x2=\"155\" y1=\"138\" y2=\"112\"></line>\n<line stroke=\"#64748b\" stroke-dasharray=\"3,3\" stroke-width=\"1.1\" x1=\"155\" x2=\"235\" y1=\"112\" y2=\"112\"></line>\n<!-- Roof back & right slope -->\n<polygon fill=\"#93c5fd\" fill-opacity=\"0.7\" points=\"135,100 235,74 195,46 95,72\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Right wall (balok) -->\n<polygon fill=\"#bfdbfe\" fill-opacity=\"0.8\" points=\"135,100 235,74 235,112 135,138\" stroke=\"#1e40af\" stroke-width=\"1.8\"></polygon>\n<!-- Front wall + roof triangle -->\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 135,138 55,138\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<polygon fill=\"#dbeafe\" fill-opacity=\"0.9\" points=\"55,100 135,100 95,72\" stroke=\"#1e40af\" stroke-width=\"2\"></polygon>\n<!-- Height helper PF -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"3,2\" stroke-width=\"1.4\" x1=\"95\" x2=\"95\" y1=\"72\" y2=\"100\"></line>\n<polyline fill=\"none\" points=\"95,94 101,94 101,100\" stroke=\"#dc2626\" stroke-width=\"1.1\"></polyline>\n<!-- Labels -->\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"142\">A</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"133\" y=\"148\">B</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"238\" y=\"115\">C</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"43\" y=\"102\">E</text>\n<text fill=\"#dc2626\" font-size=\"9\" font-weight=\"bold\" x=\"92\" y=\"111\">F</text>\n<text font-size=\"9.5\" font-weight=\"bold\" x=\"137\" y=\"104\">G</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"91\" y=\"66\">P</text>\n<text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"195\" y=\"42\">Q</text>\n<text fill=\"#1e40af\" font-size=\"9\" font-weight=\"bold\" x=\"64\" y=\"96\">β</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"188\" y=\"132\">BC (panjang)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"86\" y=\"148\">8 m</text>\n<text fill=\"#1e3a8a\" font-size=\"8.8\" x=\"32\" y=\"122\">4 m</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jika seluruh bagian luar atap gudang (dua bidang miring persegi panjang dan dua bidang segitiga depan-belakang, tanpa alas datar atap) akan ditutup dengan terpal kedap air, luas minimal terpal yang dibutuhkan adalah... m<sup>2</sup>.</p>", "options": ["A. 150 m<sup>2</sup>", "B. 162 m<sup>2</sup>", "C. 174 m<sup>2</sup>", "D. 186 m<sup>2</sup>", "E. 198 m<sup>2</sup>"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (174 m 2 )", "explanation": "Sisi miring atap <em>PE</em> = √(4<sup>2</sup> + 3<sup>2</sup>) = 5 m. Luas 2 bidang miring atap = 2 × (5 × 15) = 150 m<sup>2</sup>. Luas 2 segitiga depan-belakang = 2 × 12 = 24 m<sup>2</sup>. Total terpal = 150 + 24 = <strong>174 m<sup>2</sup></strong>.", "trap": ""}, {"num": 17, "level": "C3", "points": 3, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 5 (Untuk Soal Nomor 17–20)</div>\n<p>Peta berpetak di bawah menunjukkan lokasi Pusat Medis (<em>M</em>) dan empat posko kesehatan (<em>P, Q, R, S</em>) dengan skala <strong>1 petak = 2 km</strong>. Kurir motor hanya dapat melintas mengikuti garis petak dengan kecepatan konstan 40 km/jam, sedangkan <em>drone</em> medis dapat terbang lurus mengikuti garis putus-putus dengan kecepatan 50 km/jam.</p>\n<div class=\"svg-wrap\">\n<svg height=\"175\" viewbox=\"0 0 240 175\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Grid 10x8: x=20..220 (step 20), y=15..155 (step 20) -->\n<g stroke=\"#bfdbfe\" stroke-width=\"1\">\n<line x1=\"20\" x2=\"220\" y1=\"15\" y2=\"15\"></line><line x1=\"20\" x2=\"220\" y1=\"35\" y2=\"35\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"55\" y2=\"55\"></line><line x1=\"20\" x2=\"220\" y1=\"75\" y2=\"75\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"95\" y2=\"95\"></line><line x1=\"20\" x2=\"220\" y1=\"115\" y2=\"115\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"135\" y2=\"135\"></line><line x1=\"20\" x2=\"220\" y1=\"155\" y2=\"155\"></line>\n<line x1=\"20\" x2=\"20\" y1=\"15\" y2=\"155\"></line><line x1=\"40\" x2=\"40\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"60\" x2=\"60\" y1=\"15\" y2=\"155\"></line><line x1=\"80\" x2=\"80\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"100\" x2=\"100\" y1=\"15\" y2=\"155\"></line><line x1=\"120\" x2=\"120\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"140\" x2=\"140\" y1=\"15\" y2=\"155\"></line><line x1=\"160\" x2=\"160\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"180\" x2=\"180\" y1=\"15\" y2=\"155\"></line><line x1=\"200\" x2=\"200\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"220\" x2=\"220\" y1=\"15\" y2=\"155\"></line>\n</g>\n<!-- Coordinates: M(1,1)->(40,135); P(4,5)->(100,55); Q(9,5)->(200,55); R(9,1)->(200,135); S(1,7)->(40,15) -->\n<!-- Drone dashed routes -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"100\" y1=\"135\" y2=\"55\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"100\" x2=\"40\" y1=\"55\" y2=\"15\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"40\" y1=\"15\" y2=\"135\"></line>\n<!-- Nodes -->\n<circle cx=\"40\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"148\">M(1,1)</text>\n<circle cx=\"100\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"104\" y=\"51\">P(4,5)</text>\n<circle cx=\"200\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"48\">Q(9,5)</text>\n<circle cx=\"200\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"148\">R(9,1)</text>\n<circle cx=\"40\" cy=\"15\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"46\" y=\"21\">S(1,7)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"120\" y=\"169\">Skala: 1 petak = 2 km</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Jarak terpendek yang harus ditempuh kurir motor dari Pusat Medis <em>M</em> menuju Posko <em>Q</em> dengan wajib melewati Posko <em>P</em> adalah... km.</p>", "options": ["A. 18 km", "B. 20 km", "C. 22 km", "D. 24 km", "E. 26 km"], "bsRows": [], "answer": "D", "ansLabel": "Kunci: D (24 km)", "explanation": "Dari <em>M</em>(1,1) ke <em>P</em>(4,5) lewat petak = |4−1| + |5−1| = 7 petak = 14 km. Dari <em>P</em>(4,5) ke <em>Q</em>(9,5) = 5 petak = 10 km. Total jarak darat = 14 + 10 = <strong>24 km</strong>.", "trap": ""}, {"num": 18, "level": "C4", "points": 4, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 5 (Untuk Soal Nomor 17–20)</div>\n<p>Peta berpetak di bawah menunjukkan lokasi Pusat Medis (<em>M</em>) dan empat posko kesehatan (<em>P, Q, R, S</em>) dengan skala <strong>1 petak = 2 km</strong>. Kurir motor hanya dapat melintas mengikuti garis petak dengan kecepatan konstan 40 km/jam, sedangkan <em>drone</em> medis dapat terbang lurus mengikuti garis putus-putus dengan kecepatan 50 km/jam.</p>\n<div class=\"svg-wrap\">\n<svg height=\"175\" viewbox=\"0 0 240 175\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Grid 10x8: x=20..220 (step 20), y=15..155 (step 20) -->\n<g stroke=\"#bfdbfe\" stroke-width=\"1\">\n<line x1=\"20\" x2=\"220\" y1=\"15\" y2=\"15\"></line><line x1=\"20\" x2=\"220\" y1=\"35\" y2=\"35\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"55\" y2=\"55\"></line><line x1=\"20\" x2=\"220\" y1=\"75\" y2=\"75\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"95\" y2=\"95\"></line><line x1=\"20\" x2=\"220\" y1=\"115\" y2=\"115\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"135\" y2=\"135\"></line><line x1=\"20\" x2=\"220\" y1=\"155\" y2=\"155\"></line>\n<line x1=\"20\" x2=\"20\" y1=\"15\" y2=\"155\"></line><line x1=\"40\" x2=\"40\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"60\" x2=\"60\" y1=\"15\" y2=\"155\"></line><line x1=\"80\" x2=\"80\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"100\" x2=\"100\" y1=\"15\" y2=\"155\"></line><line x1=\"120\" x2=\"120\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"140\" x2=\"140\" y1=\"15\" y2=\"155\"></line><line x1=\"160\" x2=\"160\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"180\" x2=\"180\" y1=\"15\" y2=\"155\"></line><line x1=\"200\" x2=\"200\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"220\" x2=\"220\" y1=\"15\" y2=\"155\"></line>\n</g>\n<!-- Coordinates: M(1,1)->(40,135); P(4,5)->(100,55); Q(9,5)->(200,55); R(9,1)->(200,135); S(1,7)->(40,15) -->\n<!-- Drone dashed routes -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"100\" y1=\"135\" y2=\"55\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"100\" x2=\"40\" y1=\"55\" y2=\"15\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"40\" y1=\"15\" y2=\"135\"></line>\n<!-- Nodes -->\n<circle cx=\"40\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"148\">M(1,1)</text>\n<circle cx=\"100\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"104\" y=\"51\">P(4,5)</text>\n<circle cx=\"200\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"48\">Q(9,5)</text>\n<circle cx=\"200\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"148\">R(9,1)</text>\n<circle cx=\"40\" cy=\"15\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"46\" y=\"21\">S(1,7)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"120\" y=\"169\">Skala: 1 petak = 2 km</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Kurir motor berangkat dari <em>M</em> pukul 07.15 menuju <em>Q</em> melalui <em>P</em>. Jika kurir berhenti selama 12 menit di Posko <em>P</em> untuk serah terima obat, pukul berapa kurir tersebut tiba di Posko <em>Q</em>?</p>", "options": ["A. 07.51", "B. 07.57", "C. 08.03", "D. 08.09", "E. 08.15"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (08.03)", "explanation": "Waktu tempuh motor = 24 km ÷ 40 km/jam = 0,6 jam = 36 menit. Ditambah jeda serah terima 12 menit, total durasi = 48 menit. Berangkat 07.15 + 48 menit = tiba pukul <strong>08.03</strong>.", "trap": ""}, {"num": 19, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 5 (Untuk Soal Nomor 17–20)</div>\n<p>Peta berpetak di bawah menunjukkan lokasi Pusat Medis (<em>M</em>) dan empat posko kesehatan (<em>P, Q, R, S</em>) dengan skala <strong>1 petak = 2 km</strong>. Kurir motor hanya dapat melintas mengikuti garis petak dengan kecepatan konstan 40 km/jam, sedangkan <em>drone</em> medis dapat terbang lurus mengikuti garis putus-putus dengan kecepatan 50 km/jam.</p>\n<div class=\"svg-wrap\">\n<svg height=\"175\" viewbox=\"0 0 240 175\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Grid 10x8: x=20..220 (step 20), y=15..155 (step 20) -->\n<g stroke=\"#bfdbfe\" stroke-width=\"1\">\n<line x1=\"20\" x2=\"220\" y1=\"15\" y2=\"15\"></line><line x1=\"20\" x2=\"220\" y1=\"35\" y2=\"35\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"55\" y2=\"55\"></line><line x1=\"20\" x2=\"220\" y1=\"75\" y2=\"75\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"95\" y2=\"95\"></line><line x1=\"20\" x2=\"220\" y1=\"115\" y2=\"115\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"135\" y2=\"135\"></line><line x1=\"20\" x2=\"220\" y1=\"155\" y2=\"155\"></line>\n<line x1=\"20\" x2=\"20\" y1=\"15\" y2=\"155\"></line><line x1=\"40\" x2=\"40\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"60\" x2=\"60\" y1=\"15\" y2=\"155\"></line><line x1=\"80\" x2=\"80\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"100\" x2=\"100\" y1=\"15\" y2=\"155\"></line><line x1=\"120\" x2=\"120\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"140\" x2=\"140\" y1=\"15\" y2=\"155\"></line><line x1=\"160\" x2=\"160\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"180\" x2=\"180\" y1=\"15\" y2=\"155\"></line><line x1=\"200\" x2=\"200\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"220\" x2=\"220\" y1=\"15\" y2=\"155\"></line>\n</g>\n<!-- Coordinates: M(1,1)->(40,135); P(4,5)->(100,55); Q(9,5)->(200,55); R(9,1)->(200,135); S(1,7)->(40,15) -->\n<!-- Drone dashed routes -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"100\" y1=\"135\" y2=\"55\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"100\" x2=\"40\" y1=\"55\" y2=\"15\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"40\" y1=\"15\" y2=\"135\"></line>\n<!-- Nodes -->\n<circle cx=\"40\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"148\">M(1,1)</text>\n<circle cx=\"100\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"104\" y=\"51\">P(4,5)</text>\n<circle cx=\"200\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"48\">Q(9,5)</text>\n<circle cx=\"200\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"148\">R(9,1)</text>\n<circle cx=\"40\" cy=\"15\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"46\" y=\"21\">S(1,7)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"120\" y=\"169\">Skala: 1 petak = 2 km</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Total jarak terbang lurus yang ditempuh <em>drone</em> medis untuk rute tertutup <em>M → P → S → M</em> adalah... km.</p>", "options": ["A. 20 + 2√13 km", "B. 22 + 2√13 km", "C. 22 + 4√13 km", "D. 24 + 4√13 km", "E. 22 + 4√5 km"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (22 + 4√13 km)", "explanation": "<em>MP</em> = √(3<sup>2</sup> + 4<sup>2</sup>) × 2 = 10 km. <em>PS</em> dari (4,5) ke (1,7) = √(3<sup>2</sup> + 2<sup>2</sup>) × 2 = 2√13 × 2 = 4√13 km. <em>SM</em> = (7 − 1) × 2 = 12 km. Total = 10 + 4√13 + 12 = <strong>22 + 4√13 km</strong>.", "trap": ""}, {"num": 20, "level": "C5", "points": 5, "type": "mcq", "stimulus": "<div class=\"teks-title\">TEKS 5 (Untuk Soal Nomor 17–20)</div>\n<p>Peta berpetak di bawah menunjukkan lokasi Pusat Medis (<em>M</em>) dan empat posko kesehatan (<em>P, Q, R, S</em>) dengan skala <strong>1 petak = 2 km</strong>. Kurir motor hanya dapat melintas mengikuti garis petak dengan kecepatan konstan 40 km/jam, sedangkan <em>drone</em> medis dapat terbang lurus mengikuti garis putus-putus dengan kecepatan 50 km/jam.</p>\n<div class=\"svg-wrap\">\n<svg height=\"175\" viewbox=\"0 0 240 175\" width=\"240\" xmlns=\"http://www.w3.org/2000/svg\">\n<!-- Grid 10x8: x=20..220 (step 20), y=15..155 (step 20) -->\n<g stroke=\"#bfdbfe\" stroke-width=\"1\">\n<line x1=\"20\" x2=\"220\" y1=\"15\" y2=\"15\"></line><line x1=\"20\" x2=\"220\" y1=\"35\" y2=\"35\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"55\" y2=\"55\"></line><line x1=\"20\" x2=\"220\" y1=\"75\" y2=\"75\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"95\" y2=\"95\"></line><line x1=\"20\" x2=\"220\" y1=\"115\" y2=\"115\"></line>\n<line x1=\"20\" x2=\"220\" y1=\"135\" y2=\"135\"></line><line x1=\"20\" x2=\"220\" y1=\"155\" y2=\"155\"></line>\n<line x1=\"20\" x2=\"20\" y1=\"15\" y2=\"155\"></line><line x1=\"40\" x2=\"40\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"60\" x2=\"60\" y1=\"15\" y2=\"155\"></line><line x1=\"80\" x2=\"80\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"100\" x2=\"100\" y1=\"15\" y2=\"155\"></line><line x1=\"120\" x2=\"120\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"140\" x2=\"140\" y1=\"15\" y2=\"155\"></line><line x1=\"160\" x2=\"160\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"180\" x2=\"180\" y1=\"15\" y2=\"155\"></line><line x1=\"200\" x2=\"200\" y1=\"15\" y2=\"155\"></line>\n<line x1=\"220\" x2=\"220\" y1=\"15\" y2=\"155\"></line>\n</g>\n<!-- Coordinates: M(1,1)->(40,135); P(4,5)->(100,55); Q(9,5)->(200,55); R(9,1)->(200,135); S(1,7)->(40,15) -->\n<!-- Drone dashed routes -->\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"100\" y1=\"135\" y2=\"55\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"100\" x2=\"40\" y1=\"55\" y2=\"15\"></line>\n<line stroke=\"#dc2626\" stroke-dasharray=\"4,3\" stroke-width=\"1.8\" x1=\"40\" x2=\"40\" y1=\"15\" y2=\"135\"></line>\n<!-- Nodes -->\n<circle cx=\"40\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"27\" y=\"148\">M(1,1)</text>\n<circle cx=\"100\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"104\" y=\"51\">P(4,5)</text>\n<circle cx=\"200\" cy=\"55\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"48\">Q(9,5)</text>\n<circle cx=\"200\" cy=\"135\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"192\" y=\"148\">R(9,1)</text>\n<circle cx=\"40\" cy=\"15\" fill=\"#1e40af\" r=\"4\"></circle><text fill=\"#1e40af\" font-size=\"9.5\" font-weight=\"bold\" x=\"46\" y=\"21\">S(1,7)</text>\n<text fill=\"#1e3a8a\" font-size=\"8.5\" text-anchor=\"middle\" x=\"120\" y=\"169\">Skala: 1 petak = 2 km</text>\n</svg>\n</div>", "stem": "<p class=\"q-stem\">Sebuah paket darurat dikirimkan dari <em>M</em> langsung menuju <em>P</em> tanpa berhenti. Selisih waktu tempuh antara kurir motor (melalui jalur petak) dan <em>drone</em> medis (melalui jalur udara langsung) adalah... menit.</p>", "options": ["A. 6 menit", "B. 8 menit", "C. 9 menit", "D. 10 menit", "E. 12 menit"], "bsRows": [], "answer": "C", "ansLabel": "Kunci: C (9 menit)", "explanation": "Waktu kurir motor (14 km pada 40 km/jam) = 14/40 × 60 = 21 menit. Waktu <em>drone</em> (10 km pada 50 km/jam) = 10/50 × 60 = 12 menit. Selisih waktu tempuh = 21 − 12 = <strong>9 menit</strong>.", "trap": ""}]}};
+
+let state = {
+  userName: 'Peserta Try Out',
+  queue: [],
+  queueIdx: 0,
+  currentCode: 'PU',
+  qIdx: 0,
+  answers: {},   // { PU: { 1: 'B', 4: ['B','S','S'] } }
+  flags: {},     // { PU: { 1: true } }
+  results: {},   // { PU: { ... } }
+  timerId: null,
+  secLeft: 0,
+  reviewSubtest: 'PU',
+  reviewFilter: 'all',
+  currentView: 'lobby'
+};
+
+const SESSION_KEY = 'utbk_cbt_session_2027';
+
+function saveSession() {
+  try {
+    if (state.currentView === 'lobby') return;
+    const payload = {
+      view: state.currentView,
+      userName: state.userName,
+      queue: state.queue,
+      queueIdx: state.queueIdx,
+      currentCode: state.currentCode,
+      qIdx: state.qIdx,
+      answers: state.answers,
+      flags: state.flags,
+      secLeft: state.secLeft,
+      reviewSubtest: state.reviewSubtest,
+      reviewFilter: state.reviewFilter,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+function updateCalculatorAccess() {
+  const allowed = state.currentView === 'exam' && state.currentCode === 'PM';
+  $('btn-calc-toggle').classList.toggle('hidden', !allowed);
+  if (!allowed) $('calc-popup').classList.add('hidden');
+}
+
+let guardActive = false;
+let allowLeave = false;
+
+function ensureHistoryGuard() {
+  if (state.currentView === 'exam' && !guardActive) {
+    try {
+      history.pushState({ examGuard: true }, '');
+      guardActive = true;
+    } catch (e) {}
+  }
+}
+
+function switchView(viewId) {
+  state.currentView = viewId === 'view-exam' ? 'exam' : (viewId === 'view-result' ? 'result' : 'lobby');
+  ['view-lobby', 'view-exam', 'view-result'].forEach(v => $(v).classList.add('hidden'));
+  $(viewId).classList.remove('hidden');
+  $('exam-hud').classList.toggle('hidden', viewId !== 'view-exam');
+  updateCalculatorAccess();
+  ensureHistoryGuard();
+}
+
+function startSession(codes, skipNameCheck = false) {
+  const nameInput = $('input-name');
+  const nameVal = skipNameCheck ? state.userName : nameInput.value.trim();
+  if (!nameVal) {
+    $('name-error').classList.remove('hidden');
+    nameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+    nameInput.focus();
+    showToast('Nama peserta wajib diisi terlebih dahulu!');
+    return;
+  }
+  $('name-error').classList.add('hidden');
+  nameInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+  state.userName = nameVal;
+  state.queue = codes;
+  state.queueIdx = 0;
+  state.answers = {};
+  state.flags = {};
+  state.results = {};
+  codes.forEach(c => { state.answers[c] = {}; state.flags[c] = {}; });
+  loadSubtest(codes[0]);
+}
+
+function loadSubtest(code) {
+  state.currentCode = code;
+  state.qIdx = 0;
+  const sub = SUBTESTS[code];
+  state.secLeft = sub.timeSec;
+  $('header-sub').textContent = sub.name + ' • ' + sub.desc;
+  switchView('view-exam');
+  startTimer();
+  renderQuestion();
+  renderNavigator();
+  saveSession();
+}
+
+function startTimer() {
+  if (state.timerId) clearInterval(state.timerId);
+  const updateHud = () => {
+    const m = Math.floor(state.secLeft / 60);
+    const s = state.secLeft % 60;
+    $('hud-timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  };
+  updateHud();
+  state.timerId = setInterval(() => {
+    state.secLeft--;
+    updateHud();
+    saveSession();
+    if (state.secLeft <= 0) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+      showToast('Waktu habis! Jawaban subtes dikumpulkan otomatis.');
+      finishCurrentSubtest();
+    }
+  }, 1000);
+}
+
+function isAnswered(code, q) {
+  const a = state.answers[code][q.num];
+  if (q.type === 'bs') return Array.isArray(a) && a.length === q.bsRows.length && a.every(v => v === 'B' || v === 'S');
+  if (q.type === 'isian') return typeof a === 'string' && a.trim().length > 0;
+  return typeof a === 'string' && a.length > 0;
+}
+
+function renderQuestion() {
+  const sub = SUBTESTS[state.currentCode];
+  const q = sub.questions[state.qIdx];
+  $('q-number-badge').textContent = 'Soal ' + q.num;
+  $('q-subtest-label').textContent = sub.name + ' (' + (state.qIdx + 1) + '/' + sub.questions.length + ')';
+
+  // Stimulus TEKS
+  const stimEl = $('stimulus-card');
+  if (q.stimulus) {
+    stimEl.innerHTML = q.stimulus;
+    stimEl.classList.remove('hidden');
+  } else {
+    stimEl.innerHTML = '';
+    stimEl.classList.add('hidden');
+  }
+
+  // Stem
+  $('q-stem-area').innerHTML = q.stem;
+
+  // Flag button
+  const flagged = !!state.flags[state.currentCode][q.num];
+  $('btn-flag').textContent = flagged ? 'Hapus Tanda Ragu' : 'Tandai Ragu-ragu';
+  $('btn-flag').className = flagged
+    ? 'text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-500 text-white bg-amber-500 transition'
+    : 'text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 transition';
+
+  // Answer area
+  const ansArea = $('q-answer-area');
+  ansArea.innerHTML = '';
+  const saved = state.answers[state.currentCode][q.num];
+
+  if (q.type === 'mcq') {
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+    q.options.forEach((optHtml, idx) => {
+      const letter = letters[idx];
+      const active = saved === letter;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ' +
+        (active ? 'border-blue-600 bg-blue-50 text-blue-950 font-semibold' : 'border-slate-200 hover:border-blue-300 bg-white text-slate-800');
+      btn.innerHTML = '<span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ' +
+        (active ? 'bg-blue-700 text-white' : 'bg-blue-100 text-blue-800') + '">' + letter + '</span>' +
+        '<span class="pt-0.5 text-sm leading-relaxed">' + optHtml.replace(/^[A-E]\.\s*/, '') + '</span>';
+      btn.addEventListener('click', () => {
+        state.answers[state.currentCode][q.num] = letter;
+        renderQuestion();
+        renderNavigator();
+        saveSession();
+      });
+      ansArea.appendChild(btn);
+    });
+  } else if (q.type === 'bs') {
+    const curArr = Array.isArray(saved) ? saved : new Array(q.bsRows.length).fill('');
+    const tbl = document.createElement('table');
+    tbl.className = 'bs-table';
+    tbl.innerHTML = '<tr><th class="w-10">No</th><th>Pernyataan</th><th class="w-24">Benar</th><th class="w-24">Salah</th></tr>';
+    q.bsRows.forEach((rowHtml, rIdx) => {
+      const tr = document.createElement('tr');
+      const val = curArr[rIdx];
+      tr.innerHTML = '<td>' + (rIdx + 1) + '</td><td class="left">' + rowHtml + '</td>' +
+        '<td><button type="button" data-r="' + rIdx + '" data-v="B" class="bs-btn px-3 py-1 rounded-lg text-xs font-bold border ' +
+        (val === 'B' ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400') + '">Benar</button></td>' +
+        '<td><button type="button" data-r="' + rIdx + '" data-v="S" class="bs-btn px-3 py-1 rounded-lg text-xs font-bold border ' +
+        (val === 'S' ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400') + '">Salah</button></td>';
+      tbl.appendChild(tr);
+    });
+    ansArea.appendChild(tbl);
+    tbl.querySelectorAll('.bs-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const r = parseInt(b.dataset.r, 10);
+        const v = b.dataset.v;
+        const nextArr = Array.isArray(state.answers[state.currentCode][q.num])
+          ? [...state.answers[state.currentCode][q.num]]
+          : new Array(q.bsRows.length).fill('');
+        nextArr[r] = v;
+        state.answers[state.currentCode][q.num] = nextArr;
+        renderQuestion();
+        renderNavigator();
+        saveSession();
+      });
+    });
+  } else {
+    const wrap = document.createElement('div');
+    wrap.className = 'bg-blue-50/50 border border-blue-200 rounded-xl p-4';
+    wrap.innerHTML = '<label class="block text-xs font-bold text-blue-900 uppercase mb-2">Isian Singkat</label>' +
+      '<input id="isian-input" type="text" placeholder="Ketik jawaban singkat kamu di sini..." class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border-2 border-blue-300 focus:outline-none focus:border-blue-600 text-sm bg-white">';
+    ansArea.appendChild(wrap);
+    const inp = $('isian-input');
+    inp.value = typeof saved === 'string' ? saved : '';
+    inp.addEventListener('input', () => {
+      state.answers[state.currentCode][q.num] = inp.value;
+      renderNavigator();
+      saveSession();
+    });
+  }
+
+  $('btn-prev').disabled = state.qIdx === 0;
+  $('btn-next').textContent = state.qIdx === sub.questions.length - 1 ? 'Selesai Subtes' : 'Berikutnya →';
+}
+
+function renderNavigator() {
+  const sub = SUBTESTS[state.currentCode];
+  const grid = $('nav-grid');
+  grid.innerHTML = '';
+  let answeredCount = 0;
+  sub.questions.forEach((q, idx) => {
+    const ans = isAnswered(state.currentCode, q);
+    if (ans) answeredCount++;
+    const flg = !!state.flags[state.currentCode][q.num];
+    const isCur = idx === state.qIdx;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    let cls = 'h-9 rounded-lg text-xs font-extrabold transition ';
+    if (flg) cls += 'bg-amber-400 text-amber-950 ';
+    else if (ans) cls += 'bg-blue-600 text-white ';
+    else cls += 'bg-slate-100 text-slate-700 hover:bg-blue-100 ';
+    if (isCur) cls += 'ring-2 ring-offset-1 ring-blue-900 ';
+    btn.className = cls;
+    btn.textContent = q.num;
+    btn.addEventListener('click', () => {
+      state.qIdx = idx;
+      renderQuestion();
+      renderNavigator();
+      saveSession();
+    });
+    grid.appendChild(btn);
+  });
+  $('nav-progress').textContent = answeredCount + '/' + sub.questions.length + ' dijawab';
+}
+
+function checkCorrect(q, userAns) {
+  if (q.type === 'bs') {
+    if (!Array.isArray(userAns)) return false;
+    return userAns.join('-') === q.answer;
+  }
+  if (q.type === 'isian') {
+    if (typeof userAns !== 'string') return false;
+    const norm = userAns.trim().toLowerCase().replace(/^rp\s*/i, '').replace(/\./g, '').replace(/\s+/g, ' ');
+    return q.answer.some(a => a.toLowerCase().replace(/^rp\s*/i, '').replace(/\./g, '').replace(/\s+/g, ' ') === norm);
+  }
+  return userAns === q.answer;
+}
+
+function gradeSubtest(code) {
+  const sub = SUBTESTS[code];
+  let correctCount = 0, wrongCount = 0, blankCount = 0, earnedPts = 0;
+  const details = sub.questions.map(q => {
+    const uAns = state.answers[code][q.num];
+    const answered = isAnswered(code, q);
+    const ok = answered && checkCorrect(q, uAns);
+    if (!answered) blankCount++;
+    else if (ok) { correctCount++; earnedPts += q.points; }
+    else wrongCount++;
+    return { q, uAns, answered, ok };
+  });
+  const finalScore = 200 + (800 * (earnedPts / sub.totalPoints));
+  return {
+    code,
+    name: sub.name,
+    correctCount,
+    wrongCount,
+    blankCount,
+    earnedPts,
+    totalPts: sub.totalPoints,
+    finalScore: Number(finalScore.toFixed(3)),
+    details
+  };
+}
+
+function finishCurrentSubtest() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+  state.results[state.currentCode] = gradeSubtest(state.currentCode);
+  if (state.queueIdx < state.queue.length - 1) {
+    state.queueIdx++;
+    loadSubtest(state.queue[state.queueIdx]);
+  } else {
+    showResults();
+  }
+}
+
+function showResults(skipSync = false) {
+  switchView('view-result');
+  $('header-sub').textContent = 'Hasil Evaluasi & Review Pembahasan';
+  $('res-title').textContent = 'Hasil Try Out — ' + state.userName;
+  const codes = state.queue;
+  $('res-subtitle').textContent = 'Subtes diselesaikan: ' + codes.map(c => SUBTESTS[c].name).join(' • ');
+
+  const cardsEl = $('res-summary-cards');
+  cardsEl.innerHTML = '';
+  let sumScores = 0;
+  codes.forEach(c => {
+    const r = state.results[c];
+    sumScores += r.finalScore;
+    const card = document.createElement('div');
+    card.className = 'rounded-xl border-2 border-blue-200 bg-blue-50/40 p-4';
+    card.innerHTML =
+      '<div class="text-xs font-bold uppercase text-blue-700 mb-1">' + r.name + '</div>' +
+      '<div class="flex items-baseline gap-2 mb-2">' +
+        '<span class="text-3xl font-extrabold text-blue-900">' + r.finalScore.toLocaleString('id-ID', { maximumFractionDigits: 3 }) + '</span>' +
+      '</div>' +
+      '<div class="flex gap-2 text-xs font-bold">' +
+        '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Benar: ' + r.correctCount + '</span>' +
+        '<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">Salah: ' + r.wrongCount + '</span>' +
+        '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Kosong: ' + r.blankCount + '</span>' +
+      '</div>';
+    cardsEl.appendChild(card);
+  });
+
+  const banner = $('res-overall-banner');
+  if (codes.length > 1) {
+    const avg = Number((sumScores / codes.length).toFixed(3));
+    banner.innerHTML = '<div><div class="text-xs text-blue-200 font-bold uppercase">Rata-rata Nilai Akhir</div><div class="text-sm text-blue-100">Berdasarkan rumus 200 + (800 &times; Skor / Total)</div></div>' +
+      '<div class="text-3xl font-extrabold">' + avg.toLocaleString('id-ID', { maximumFractionDigits: 3 }) + '</div>';
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  state.reviewSubtest = codes[0];
+  state.reviewFilter = 'all';
+  renderReviewTabs();
+  renderReviewList();
+  if (!skipSync) recordAndSyncResults(codes);
+  saveSession();
+}
+
+const APPS_SCRIPT_CODE = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Waktu", "Nama Peserta", "Subtes", "Benar", "Salah", "Kosong", "Skor Poin", "Total Poin", "Nilai Akhir"]);
+  }
+  var rows = JSON.parse(e.postData.contents);
+  rows.forEach(function(r) {
+    sheet.appendRow([r.waktu, r.nama, r.subtes, r.benar, r.salah, r.kosong, r.skorPoin, r.totalPoin, r.nilaiAkhir]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+const GS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyagyX6x492GOGIqCb2ZHQa1gdWMEvaFvvZciV7Co46O7d9fDXgRIEi-BojMavuG_zxQQ/exec';
+function getStoredUrl() {
+  return GS_WEBHOOK_URL;
+}
+function getRecapLog() {
+  try { return JSON.parse(localStorage.getItem('utbk_rekap_2027') || '[]'); } catch (e) { return []; }
+}
+function saveRecapLog(arr) {
+  try { localStorage.setItem('utbk_rekap_2027', JSON.stringify(arr)); } catch (e) {}
+}
+
+let lastSessionRows = [];
+
+function recordAndSyncResults(codes) {
+  const now = new Date().toLocaleString('id-ID');
+  const rows = codes.map(c => {
+    const r = state.results[c];
+    return {
+      waktu: now,
+      nama: state.userName,
+      subtes: r.code,
+      benar: r.correctCount,
+      salah: r.wrongCount,
+      kosong: r.blankCount,
+      skorPoin: r.earnedPts,
+      totalPoin: r.totalPts,
+      nilaiAkhir: r.finalScore
+    };
+  });
+  lastSessionRows = rows;
+  const log = getRecapLog();
+  saveRecapLog(log.concat(rows));
+
+  const url = getStoredUrl();
+  if (url && url.startsWith('https://')) {
+    try {
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(rows)
+      }).catch(() => {});
+    } catch (e) {}
+  }
+}
+
+function copyTextFallback(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast(okMsg);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast(okMsg);
+  }
+}
+
+function downloadRecapCsv() {
+  const log = getRecapLog();
+  if (!log.length) { showToast('Belum ada data hasil ujian untuk diunduh.'); return; }
+  const header = ['Waktu', 'Nama Peserta', 'Subtes', 'Benar', 'Salah', 'Kosong', 'Skor Poin', 'Total Poin', 'Nilai Akhir'];
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [header.join(',')].concat(log.map(r =>
+    [r.waktu, r.nama, r.subtes, r.benar, r.salah, r.kosong, r.skorPoin, r.totalPoin, r.nilaiAkhir].map(esc).join(',')
+  ));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rekap-nilai-utbk-2027.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function renderReviewTabs() {
+  const tabsEl = $('review-subtest-tabs');
+  tabsEl.innerHTML = '';
+  state.queue.forEach(c => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition ' +
+      (state.reviewSubtest === c ? 'bg-blue-900 text-white' : 'bg-blue-100 text-blue-800 hover:bg-blue-200');
+    btn.textContent = c;
+    btn.addEventListener('click', () => {
+      state.reviewSubtest = c;
+      renderReviewTabs();
+      renderReviewList();
+    });
+    tabsEl.appendChild(btn);
+  });
+}
+
+function formatUserAns(q, uAns, answered) {
+  if (!answered) return '<span class="text-slate-500 italic">Tidak dijawab</span>';
+  if (q.type === 'bs') return uAns.join(' - ');
+  return String(uAns);
+}
+
+function renderReviewList() {
+  const r = state.results[state.reviewSubtest];
+  const listEl = $('review-list');
+  listEl.innerHTML = '';
+
+  const filtered = r.details.filter(d => {
+    if (state.reviewFilter === 'correct') return d.ok;
+    if (state.reviewFilter === 'wrong') return !d.ok;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="text-center py-8 text-sm text-slate-500">Tidak ada soal pada filter ini.</div>';
+    return;
+  }
+
+  filtered.forEach(d => {
+    const q = d.q;
+    const card = document.createElement('div');
+    card.className = 'rounded-xl border p-4 ' + (d.ok ? 'border-emerald-300 bg-emerald-50/30' : 'border-rose-300 bg-rose-50/30');
+    const statusBadge = d.ok
+      ? '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white">Benar (+' + q.points + ' poin)</span>'
+      : '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white">' + (d.answered ? 'Salah' : 'Kosong') + ' (0/' + q.points + ' poin)</span>';
+
+    const stimToggle = q.stimulus
+      ? '<details class="mb-3 bg-blue-50/70 border border-blue-200 rounded-lg p-3 text-xs"><summary class="cursor-pointer font-bold text-blue-800">Lihat Teks / Visual Soal</summary><div class="mt-2">' + q.stimulus + '</div></details>'
+      : '';
+
+    const trapHtml = q.trap ? '<div class="mt-2 p-2.5 rounded-lg bg-amber-50 border-l-4 border-amber-400 text-xs text-amber-950">' + q.trap + '</div>' : '';
+
+    card.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-200">' +
+        '<div class="flex items-center gap-2">' +
+          '<span class="font-extrabold text-sm text-blue-950">Soal ' + q.num + '</span>' +
+          '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">' + q.level + ' (' + q.points + ' poin)</span>' +
+        '</div>' +
+        statusBadge +
+      '</div>' +
+      stimToggle +
+      '<div class="text-sm text-slate-800 mb-3">' + q.stem + '</div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">' +
+        '<div class="p-2.5 rounded-lg bg-white border border-slate-200">Jawaban Kamu: <strong>' + formatUserAns(q, d.uAns, d.answered) + '</strong></div>' +
+        '<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-950"><strong>' + q.ansLabel + '</strong></div>' +
+      '</div>' +
+      '<div class="p-3 rounded-lg bg-white border border-blue-200 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
+        '<strong class="text-blue-900">Pembahasan:</strong> ' + q.explanation + trapHtml +
+      '</div>';
+    listEl.appendChild(card);
+  });
+}
+
+// Event Listeners
+document.querySelectorAll('.btn-start').forEach(btn => {
+  btn.addEventListener('click', () => startSession([btn.dataset.start]));
+});
+$('btn-start-all').addEventListener('click', () => startSession(['PU', 'PK', 'PM']));
+
+$('btn-prev').addEventListener('click', () => {
+  if (state.qIdx > 0) { state.qIdx--; renderQuestion(); renderNavigator(); saveSession(); }
+});
+$('btn-next').addEventListener('click', () => {
+  const sub = SUBTESTS[state.currentCode];
+  if (state.qIdx < sub.questions.length - 1) {
+    state.qIdx++;
+    renderQuestion();
+    renderNavigator();
+    saveSession();
+  } else {
+    openFinishModal();
+  }
+});
+$('btn-flag').addEventListener('click', () => {
+  const q = SUBTESTS[state.currentCode].questions[state.qIdx];
+  state.flags[state.currentCode][q.num] = !state.flags[state.currentCode][q.num];
+  renderQuestion();
+  renderNavigator();
+  saveSession();
+});
+
+function openFinishModal() {
+  const sub = SUBTESTS[state.currentCode];
+  const answered = sub.questions.filter(q => isAnswered(state.currentCode, q)).length;
+  const rem = sub.questions.length - answered;
+  $('modal-title').textContent = 'Kumpulkan ' + sub.name + '?';
+  $('modal-desc').textContent = rem > 0
+    ? 'Masih ada ' + rem + ' soal yang belum dijawab. Yakin ingin mengumpulkan sekarang?'
+    : 'Semua soal sudah terjawab. Klik Ya, Kumpulkan untuk melihat nilai akhir.';
+  $('modal-confirm').classList.remove('hidden');
+}
+
+$('btn-finish-top').addEventListener('click', openFinishModal);
+$('modal-cancel').addEventListener('click', () => $('modal-confirm').classList.add('hidden'));
+$('modal-ok').addEventListener('click', () => {
+  $('modal-confirm').classList.add('hidden');
+  finishCurrentSubtest();
+});
+
+document.querySelectorAll('.rev-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.reviewFilter = btn.dataset.filter;
+    document.querySelectorAll('.rev-filter').forEach(b => {
+      b.className = 'rev-filter px-3 py-1.5 rounded-lg ' +
+        (b.dataset.filter === state.reviewFilter ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700');
+    });
+    renderReviewList();
+  });
+});
+
+$('btn-home').addEventListener('click', () => {
+  clearSession();
+  $('header-sub').textContent = 'Penalaran Umum • Pengetahuan Kuantitatif • Penalaran Matematika';
+  switchView('view-lobby');
+});
+$('btn-retry').addEventListener('click', () => startSession(state.queue, true));
+
+function restoreSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || !Array.isArray(saved.queue) || saved.queue.length === 0) return;
+
+    state.userName = saved.userName || 'Peserta Try Out';
+    if (saved.userName && saved.userName !== 'Peserta Try Out') {
+      $('input-name').value = saved.userName;
+    }
+    state.queue = saved.queue;
+    state.queueIdx = typeof saved.queueIdx === 'number' ? saved.queueIdx : 0;
+    state.answers = saved.answers || {};
+    state.flags = saved.flags || {};
+    state.queue.forEach(c => {
+      if (!state.answers[c]) state.answers[c] = {};
+      if (!state.flags[c]) state.flags[c] = {};
+    });
+    state.results = {};
+
+    if (saved.view === 'result') {
+      state.queue.forEach(c => { state.results[c] = gradeSubtest(c); });
+      state.reviewSubtest = saved.reviewSubtest && state.results[saved.reviewSubtest] ? saved.reviewSubtest : state.queue[0];
+      state.reviewFilter = saved.reviewFilter || 'all';
+      showResults(true);
+      return;
+    }
+
+    if (saved.view === 'exam' && SUBTESTS[saved.currentCode]) {
+      for (let i = 0; i < state.queueIdx; i++) {
+        const prevCode = state.queue[i];
+        state.results[prevCode] = gradeSubtest(prevCode);
+      }
+      state.currentCode = saved.currentCode;
+      const sub = SUBTESTS[state.currentCode];
+      state.qIdx = Math.min(Math.max(0, saved.qIdx || 0), sub.questions.length - 1);
+      const elapsed = Math.max(0, Math.floor((Date.now() - (saved.savedAt || Date.now())) / 1000));
+      state.secLeft = Math.max(0, (typeof saved.secLeft === 'number' ? saved.secLeft : sub.timeSec) - elapsed);
+
+      $('header-sub').textContent = sub.name + ' • ' + sub.desc;
+      switchView('view-exam');
+      renderQuestion();
+      renderNavigator();
+      if (state.secLeft <= 0) {
+        showToast('Waktu habis! Jawaban subtes dikumpulkan otomatis.');
+        finishCurrentSubtest();
+      } else {
+        startTimer();
+        showToast('Progres pengerjaan dipulihkan otomatis.');
+      }
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('beforeunload', e => {
+  saveSession();
+  if (state.currentView === 'exam' && !allowLeave) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+window.addEventListener('popstate', () => {
+  if (state.currentView === 'exam' && !allowLeave) {
+    try { history.pushState({ examGuard: true }, ''); } catch (e) {}
+    $('modal-leave').classList.remove('hidden');
+  }
+});
+
+$('leave-no').addEventListener('click', () => {
+  $('modal-leave').classList.add('hidden');
+});
+
+$('leave-yes').addEventListener('click', () => {
+  $('modal-leave').classList.add('hidden');
+  saveSession();
+  allowLeave = true;
+  guardActive = false;
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+  $('header-sub').textContent = 'Penalaran Umum • Pengetahuan Kuantitatif • Penalaran Matematika';
+  switchView('view-lobby');
+  try { history.back(); } catch (e) {}
+  setTimeout(() => { allowLeave = false; }, 400);
+});
+
+// Calculator (Khusus Penalaran Matematika)
+(function initCalculator() {
+  let expr = '';
+  let justEvaluated = false;
+
+  const isAllowed = () => state.currentView === 'exam' && state.currentCode === 'PM';
+
+  function renderCalc() {
+    $('calc-expr').textContent = expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/sqrt\(/g, '√(');
+    $('calc-display').textContent = expr ? expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/sqrt\(/g, '√(') : '0';
+  }
+
+  function safeEvalMath(raw) {
+    let s = raw.replace(/\s+/g, '');
+    if (!s) return 0;
+    // Implicit multiplication: 2( -> 2*(, )( -> )*(, 2sqrt( -> 2*sqrt(, )sqrt( -> )*sqrt(
+    s = s.replace(/(\d|\))\(/g, '$1*(')
+         .replace(/(\d|\))sqrt\(/g, '$1*sqrt(')
+         .replace(/\)(\d)/g, ')*$1');
+
+    // Tokenize
+    const tokens = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch >= '0' && ch <= '9') || ch === '.') {
+        let num = '';
+        while (i < s.length && ((s[i] >= '0' && s[i] <= '9') || s[i] === '.')) {
+          num += s[i++];
+        }
+        if (num.split('.').length > 2) throw new Error('Invalid number');
+        tokens.push({ type: 'num', val: parseFloat(num) });
+      } else if (s.startsWith('sqrt(', i)) {
+        tokens.push({ type: 'fn', val: 'sqrt' });
+        tokens.push({ type: 'op', val: '(' });
+        i += 5;
+      } else if ('+-*/^()%'.includes(ch)) {
+        tokens.push({ type: 'op', val: ch });
+        i++;
+      } else {
+        throw new Error('Invalid char');
+      }
+    }
+
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const consume = () => tokens[pos++];
+
+    function parseExpr() {
+      let left = parseTerm();
+      while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseTerm() {
+      let left = parsePower();
+      while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/')) {
+        const op = consume().val;
+        const right = parsePower();
+        if (op === '/') {
+          if (right === 0) throw new Error('Div0');
+          left = left / right;
+        } else {
+          left = left * right;
+        }
+      }
+      return left;
+    }
+
+    function parsePower() {
+      let base = parseUnary();
+      if (peek() && peek().type === 'op' && peek().val === '^') {
+        consume();
+        const exp = parsePower();
+        base = Math.pow(base, exp);
+      }
+      return base;
+    }
+
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const val = parseUnary();
+        return op === '-' ? -val : val;
+      }
+      return parsePostfix();
+    }
+
+    function parsePostfix() {
+      let val = parsePrimary();
+      while (peek() && peek().type === 'op' && peek().val === '%') {
+        consume();
+        val = val / 100;
+      }
+      return val;
+    }
+
+    function parsePrimary() {
+      const t = peek();
+      if (!t) throw new Error('Unexpected end');
+      if (t.type === 'num') {
+        consume();
+        return t.val;
+      }
+      if (t.type === 'fn' && t.val === 'sqrt') {
+        consume();
+        consume(); // '('
+        const inner = parseExpr();
+        if (!peek() || peek().val !== ')') throw new Error('Missing )');
+        consume();
+        if (inner < 0) throw new Error('Neg sqrt');
+        return Math.sqrt(inner);
+      }
+      if (t.type === 'op' && t.val === '(') {
+        consume();
+        const inner = parseExpr();
+        if (!peek() || peek().val !== ')') throw new Error('Missing )');
+        consume();
+        return inner;
+      }
+      throw new Error('Unexpected token');
+    }
+
+    const res = parseExpr();
+    if (pos !== tokens.length || !Number.isFinite(res)) throw new Error('Eval error');
+    return Number(res.toPrecision(12));
+  }
+
+  function handleKey(key) {
+    if (!isAllowed()) return;
+    if (key === 'C') {
+      expr = '';
+      justEvaluated = false;
+      renderCalc();
+      return;
+    }
+    if (key === 'BACK') {
+      if (justEvaluated) { expr = ''; justEvaluated = false; }
+      else if (expr.endsWith('sqrt(')) expr = expr.slice(0, -5);
+      else expr = expr.slice(0, -1);
+      renderCalc();
+      return;
+    }
+    if (key === '=') {
+      if (!expr) return;
+      try {
+        const prettyExpr = expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/sqrt\(/g, '√(');
+        const result = safeEvalMath(expr);
+        $('calc-expr').textContent = prettyExpr + ' =';
+        $('calc-display').textContent = String(result);
+        expr = String(result);
+        justEvaluated = true;
+      } catch (e) {
+        $('calc-display').textContent = 'Error';
+        justEvaluated = true;
+      }
+      return;
+    }
+
+    if (justEvaluated) {
+      if (/^[0-9.(]|^sqrt\($/.test(key)) expr = '';
+      justEvaluated = false;
+    }
+    expr += key;
+    renderCalc();
+  }
+
+  $('btn-calc-toggle').addEventListener('click', () => {
+    if (!isAllowed()) return;
+    $('calc-popup').classList.toggle('hidden');
+  });
+  $('btn-calc-close').addEventListener('click', () => {
+    $('calc-popup').classList.add('hidden');
+  });
+  $('calc-keys').querySelectorAll('button[data-key]').forEach(btn => {
+    btn.addEventListener('click', () => handleKey(btn.dataset.key));
+  });
+
+  // Draggable pop-up via header
+  const popup = $('calc-popup');
+  const header = $('calc-header');
+  let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+  header.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    const rect = popup.getBoundingClientRect();
+    popup.style.left = rect.left + 'px';
+    popup.style.top = rect.top + 'px';
+    popup.style.right = 'auto';
+    popup.style.bottom = 'auto';
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    header.setPointerCapture(e.pointerId);
+  });
+  header.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const maxL = window.innerWidth - popup.offsetWidth - 8;
+    const maxT = window.innerHeight - popup.offsetHeight - 8;
+    const nextL = Math.min(Math.max(8, origLeft + (e.clientX - startX)), Math.max(8, maxL));
+    const nextT = Math.min(Math.max(8, origTop + (e.clientY - startY)), Math.max(8, maxT));
+    popup.style.left = nextL + 'px';
+    popup.style.top = nextT + 'px';
+  });
+  header.addEventListener('pointerup', e => {
+    dragging = false;
+    try { header.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+})();
+
+restoreSession();
+</script>
+</body>
+</html>
